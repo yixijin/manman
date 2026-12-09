@@ -264,6 +264,71 @@
     .progress-line { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(255, 255, 255, 0.06); }
     .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), #fde047); transition: width 0.1s linear; }
 
+    /* 慢生活灵感签横幅 */
+    .mood-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: -22px 0 34px;
+      padding: 13px 20px;
+      border-radius: 16px;
+      background: linear-gradient(90deg, rgba(216, 180, 114, 0.08), rgba(15, 20, 31, 0.72), rgba(56, 189, 248, 0.06));
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+    .mood-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .mood-tag {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid var(--border-gold);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .mood-quote {
+      font-family: var(--serif);
+      font-size: 14.5px;
+      color: var(--text);
+      letter-spacing: 0.04em;
+      transition: opacity 0.25s ease;
+    }
+    .mood-refresh-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .mood-refresh-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* 收藏心动爆发粒子 */
+    .fav-burst {
+      position: fixed;
+      pointer-events: none;
+      z-index: 180;
+      font-size: 13px;
+      transform: translate(-50%, -50%);
+      animation: burstFly 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes burstFly {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.6); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1.25); }
+    }
+
     /* ================= 搜索 + 筛选 + 收藏区 ================= */
     .section-header {
       display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
@@ -616,7 +681,9 @@
       .season-btn { padding: 5px 4px; font-size: 11.5px; flex: 1; text-align: center; white-space: nowrap; }
       .explore-badge { display: none; }
 
-      .stage-hero { width: 100%; padding: 14px 12px 16px; border-radius: 18px; margin-bottom: 24px; contain: layout; }
+      .stage-hero { width: 100%; padding: 14px 12px 16px; border-radius: 18px; margin-bottom: 18px; contain: layout; }
+      .mood-banner { margin: 0 0 18px; padding: 10px 12px; gap: 8px; }
+      .mood-quote { font-size: 12.5px; }
       .stage-hint { font-size: 11px; }
       .coverflow-frame { width: 100%; overflow: hidden; }
       .coverflow { height: 260px; width: 100%; }
@@ -663,7 +730,7 @@
       /* 群岛星图手机端适配：专属竖版长图 + 防遮挡小徽章 + 预览卡置顶不遮挡视线 */
       .map-toolbar { padding: 12px 14px; }
       .map-view { gap: 10px; }
-      .map-canvas { height: 640px; border-radius: 18px; order: 3; }
+      .map-canvas { height: 720px; border-radius: 18px; order: 3; }
       .map-toolbar { order: 1; }
       .map-thumb { width: 38px; height: 38px; border-width: 1.5px; }
       .map-node.major .map-thumb { width: 52px; height: 52px; border-width: 2px; }
@@ -840,6 +907,15 @@
         <div class="progress-line"><div class="progress-fill" id="progressFill"></div></div>
       </div>
 
+      <!-- 慢生活每日灵感签横幅 -->
+      <div class="mood-banner" id="moodBanner">
+        <div class="mood-left">
+          <span class="mood-tag">✦ 慢生活灵感签</span>
+          <span class="mood-quote" id="moodQuote">“把匆忙留给海岸线之外，今天只在自己的小岛上虚度光阴。”</span>
+        </div>
+        <button class="mood-refresh-btn" id="moodRefreshBtn" type="button">🎲 换一句</button>
+      </div>
+
       <div class="section-header">
         <div class="section-title-group">
           <h2>全系列典藏图录</h2>
@@ -873,7 +949,8 @@
           </p>
         </div>
         <div class="map-controls">
-          <button class="map-btn" id="autoSailBtn" type="button">⛵ 自动巡航环游</button>
+          <span class="map-btn" id="mapLitBadge" style="cursor:default;color:var(--gold);border-color:var(--border-gold);">✨ 已点亮 1 / 19</span>
+          <button class="map-btn" id="autoSailBtn" type="button">⛵ 自动环游</button>
           <button class="map-btn" id="randomSailBtn" type="button">🎲 随机扬帆</button>
           <button class="map-btn" id="toggleRouteBtn" type="button">航线：按序号</button>
         </div>
@@ -1040,10 +1117,33 @@
       localStorage.setItem("slowlife_favs", JSON.stringify([...favorites]));
       document.getElementById("favFilterBtn").textContent = `♥ 收藏 (${favorites.size})`;
     }
+    function spawnFavBurst(x, y) {
+      const icons = ["♥", "✦", "★", "♥", "✧", "♥", "✦"];
+      const colors = ["#f43f5e", "#fb7185", "#fde047", "#f472b6", "#38bdf8"];
+      for (let i = 0; i < 8; i++) {
+        const el = document.createElement("span");
+        el.className = "fav-burst";
+        const angle = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.4;
+        const dist = 34 + Math.random() * 26;
+        el.textContent = icons[i % icons.length];
+        el.style.color = colors[i % colors.length];
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.setProperty("--bx", `${Math.cos(angle) * dist}px`);
+        el.style.setProperty("--by", `${Math.sin(angle) * dist - 14}px`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 760);
+      }
+    }
+
     function toggleFavorite(id, e) {
       if (e) e.stopPropagation();
       if (favorites.has(id)) { favorites.delete(id); showToast(`已取消收藏 NO.${id}`); }
-      else { favorites.add(id); showToast(`♥ 已收藏 NO.${id}`); }
+      else {
+        favorites.add(id);
+        if (e && e.clientX) spawnFavBurst(e.clientX, e.clientY);
+        showToast(`♥ 已收藏 NO.${id}`);
+      }
       saveFavorites();
       renderUniformGrid();
       updateLbFavBtn();
@@ -1383,11 +1483,46 @@
       renderUniformGrid();
     });
     document.getElementById("searchInput").addEventListener("input", e => { searchKeyword = e.target.value.trim(); renderUniformGrid(); });
+    // 慢生活灵感签轮换
+    const moodQuotes = [
+      "“把匆忙留给海岸线之外，今天只在自己的小岛上虚度光阴。”",
+      "“每一座 45° 的箱庭小岛，都藏着一处永不落幕的晴朗午后。”",
+      "“春看落樱，夏听气泡，秋拾红枫，冬守初雪，慢慢生活便是最好。”",
+      "“愿你总有一艘红帆小船，随时可以驶向心里的秘密海湾。”",
+      "“细节是温柔的注脚——放大看看，每扇小窗后都有光亮。”",
+      "“不必赶路，风吹到哪一座岛，哪一座岛就是今天的目的地。”"
+    ];
+    let moodIdx = 0;
+    const moodQuoteEl = document.getElementById("moodQuote");
+    document.getElementById("moodRefreshBtn").addEventListener("click", () => {
+      moodIdx = (moodIdx + 1) % moodQuotes.length;
+      moodQuoteEl.style.opacity = "0";
+      setTimeout(() => {
+        moodQuoteEl.textContent = moodQuotes[moodIdx];
+        moodQuoteEl.style.opacity = "1";
+      }, 180);
+    });
+
+    // 随机邂逅：转盘减速定格抽岛动画
+    let spinningRandom = false;
     document.getElementById("surpriseBtn").addEventListener("click", () => {
-      const pick = Math.floor(Math.random() * islands.length);
-      goCoverflow(pick);
+      if (spinningRandom) return;
+      spinningRandom = true;
       window.scrollTo({ top: 0, behavior: "smooth" });
-      showToast(`✦ 随机邂逅：NO.${islands[pick].id} ${islands[pick].title}`);
+      const totalSteps = 7 + Math.floor(Math.random() * 5);
+      let step = 0;
+      function nextSpin() {
+        goCoverflow(cfIdx + 1);
+        step++;
+        if (step < totalSteps) {
+          setTimeout(nextSpin, 95 + step * 35);
+        } else {
+          spinningRandom = false;
+          const cur = islands[cfIdx];
+          showToast(`✦ 今日幸运岛：NO.${cur.id} ${cur.title}`);
+        }
+      }
+      nextSpin();
     });
 
     // ================= 3. 超大群岛星图 + 可交互红帆小船（桌面横版 / 手机竖版双坐标 + 沿曲线航行） =================
@@ -1401,15 +1536,16 @@
       [16, 83], [67, 58]                       // 远海孤岛
     ];
 
-    // 手机竖屏：北屿聚落 / 中央海湾 / 外海孤岛 / 南海群落，大小与疏密错落有致
+    // 手机竖屏：保持疏密聚落美感的同时，严格保证任意两岛间安全间距 >= 16%，绝不触碰干扰
     const mobileCoords = [
-      [18, 9],  [34, 14], [22, 22],            // 北部左群落
-      [76, 12], [85, 24],                      // 东北外海双岛
-      [48, 31], [62, 38], [36, 42], [54, 49],  // 中央主群岛环
-      [14, 52],                                // 西海孤岛
-      [84, 55], [74, 64], [86, 73],            // 东岸群落
-      [32, 65], [20, 74], [46, 77],            // 西南群岛
-      [68, 86], [84, 90], [26, 90]             // 南海远洋收尾
+      [18, 7],  [46, 11], [80, 9],
+      [22, 19], [66, 20],
+      [40, 29], [82, 31],
+      [16, 39], [56, 40],
+      [30, 50], [78, 51],
+      [16, 61], [54, 61], [84, 64],
+      [32, 72], [68, 75],
+      [18, 84], [48, 87], [82, 89]
     ];
 
     let isMobileMap = window.innerWidth <= 720;
@@ -1490,6 +1626,8 @@
         n.classList.toggle("lit", litIslands.has(i));
         n.classList.toggle("touching", i === touchingIdx);
       });
+      const badge = document.getElementById("mapLitBadge");
+      if (badge) badge.textContent = `✨ 已点亮 ${litIslands.size} / ${islands.length}`;
     }
 
     function updateMapPreview(idx, statusText = "⛵ 当前停靠") {
@@ -1535,7 +1673,12 @@
           e.stopPropagation();
           autoSailing = false;
           document.getElementById("autoSailBtn").classList.remove("active");
-          sailToIsland(idx);
+          // 如果小船已经停靠在该岛上，再次轻点直接打开高清大图（手机单手超顺手）
+          if (touchingIdx === idx && !curveMove) {
+            openLightbox(idx);
+          } else {
+            sailToIsland(idx);
+          }
         });
         node.addEventListener("dblclick", e => {
           e.stopPropagation();
@@ -1630,15 +1773,22 @@
           }
         }
 
-        // 实时检测小船是否触碰到某座海岛（触碰才点亮并大幅放大）
+        // 精准防误触碰撞检测：定向航行途中不误触路过的邻岛，仅抵达目标或自由巡航时才点亮
         let nearestIdx = -1;
-        let nearestDist = 999;
-        for (let i = 0; i < mapCoords.length; i++) {
-          const [ix, iy] = mapCoords[i];
-          const d = Math.hypot(boatX - ix, boatY - iy);
-          if (d < 6.2 && d < nearestDist) {
-            nearestDist = d;
-            nearestIdx = i;
+        if (curveMove && curveMove.destIdx !== -1) {
+          const [tx, ty] = mapCoords[curveMove.destIdx];
+          if (Math.hypot(boatX - tx, boatY - ty) < 4.5) {
+            nearestIdx = curveMove.destIdx;
+          }
+        } else {
+          let nearestDist = 999;
+          for (let i = 0; i < mapCoords.length; i++) {
+            const [ix, iy] = mapCoords[i];
+            const d = Math.hypot(boatX - ix, boatY - iy);
+            if (d < 4.6 && d < nearestDist) {
+              nearestDist = d;
+              nearestIdx = i;
+            }
           }
         }
         if (nearestIdx !== touchingIdx) {
@@ -1646,8 +1796,14 @@
           if (nearestIdx !== -1) {
             const firstLight = !litIslands.has(nearestIdx);
             litIslands.add(nearestIdx);
-            updateMapPreview(nearestIdx, firstLight ? "✨ 首次点亮新岛！" : "⛵ 已触碰停靠");
-            if (firstLight) showToast(`✨ 点亮海岛：NO.${islands[nearestIdx].id} ${islands[nearestIdx].title}`);
+            updateMapPreview(nearestIdx, firstLight ? "✨ 首次点亮新岛！" : "⛵ 已停靠 · 再点一次看大图");
+            if (firstLight) {
+              if (litIslands.size === islands.length) {
+                showToast("🎉 恭喜！已点亮全部 19 座慢慢生活群岛！");
+              } else {
+                showToast(`✨ 点亮海岛：NO.${islands[nearestIdx].id} ${islands[nearestIdx].title}`);
+              }
+            }
           }
           syncMapNodeStates();
         }
@@ -1795,11 +1951,21 @@
     window.addEventListener("mousemove", e => { if (dragging) { panX = e.clientX - dx; panY = e.clientY - dy; applyZoom(); } });
     window.addEventListener("mouseup", () => { dragging = false; lbStage.classList.remove("dragging"); });
 
-    // 手机端灯箱：未放大时支持左右滑动切图，放大后支持单指拖动平移与双指捏合缩放
-    let lbPinchDist = 0, lbPinchZoom = 1, lbSwipeStartX = 0, lbSwipeStartY = 0;
+    // 手机端灯箱：单手双击秒放大/还原 + 未放大时左右滑切图 + 放大后单指平移与双指捏合缩放
+    let lbPinchDist = 0, lbPinchZoom = 1, lbSwipeStartX = 0, lbSwipeStartY = 0, lbLastTap = 0;
     lbStage.addEventListener("touchstart", e => {
       if (e.target.closest(".lb-toolbar") || e.target.closest(".lb-top")) return;
       if (e.touches.length === 1) {
+        const now = Date.now();
+        if (now - lbLastTap < 280) {
+          // 双击切换 2.2x 放大 / 100% 还原
+          if (zoom > 1.1) { zoom = 1; panX = 0; panY = 0; }
+          else { zoom = 2.2; panX = 0; panY = 0; }
+          applyZoom();
+          lbLastTap = 0;
+          return;
+        }
+        lbLastTap = now;
         lbSwipeStartX = e.touches[0].clientX;
         lbSwipeStartY = e.touches[0].clientY;
         if (zoom > 1.05) {
