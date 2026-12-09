@@ -348,7 +348,7 @@
     .card:hover .card-action { color: var(--gold); }
 
     /* ================= 超大版：群岛航海星图 + 互动小船 ================= */
-    .map-view { display: none; flex-direction: column; gap: 18px; }
+    .map-view { display: none; flex-direction: column; gap: 18px; position: relative; }
     .map-view.active { display: flex; }
 
     .map-toolbar {
@@ -539,15 +539,66 @@
       .stage-bottom { grid-template-columns: 1fr; }
     }
     @media (max-width: 720px) {
-      .page { padding: 18px 16px 64px; }
-      .nav-inner { padding: 12px 16px; }
-      .coverflow { height: 340px; }
-      .cf-item { width: 265px; }
-      .uniform-grid { grid-template-columns: 1fr; }
+      html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+      .nav { width: 100%; overflow: hidden; }
+      .page { width: 100%; padding: 12px 12px 56px; overflow-x: hidden; }
+      .page > section { width: 100%; max-width: 100%; overflow-x: hidden; }
+      .nav-inner { width: 100%; padding: 10px 12px; gap: 8px; }
+      .brand .en { display: none; }
+      .brand .cn { font-size: 17px; }
+      .nav-right { width: 100%; min-width: 0; flex-wrap: wrap; justify-content: center; gap: 8px; }
+      .nav-tabs { width: 100%; min-width: 0; justify-content: space-between; }
+      .nav-tab { padding: 6px 6px; font-size: 12px; flex: 1; text-align: center; white-space: nowrap; }
+      .season-bar { width: 100%; min-width: 0; justify-content: space-between; padding: 3px; }
+      .season-btn { padding: 5px 4px; font-size: 11.5px; flex: 1; text-align: center; white-space: nowrap; }
+      .explore-badge { display: none; }
+
+      .stage-hero { width: 100%; padding: 14px 12px 16px; border-radius: 18px; margin-bottom: 24px; contain: layout; }
+      .stage-hint { font-size: 11px; }
+      .coverflow-frame { width: 100%; overflow: hidden; }
+      .coverflow { height: 260px; width: 100%; }
+      .cf-item { width: min(215px, 60vw); border-radius: 16px; }
+      .stage-floor-glow { width: 220px; height: 30px; }
+      .dot-ruler { flex-wrap: wrap; gap: 5px; margin: 4px 0 12px; }
+      .stage-bottom { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .cf-title { font-size: 20px; }
+      .cf-desc { font-size: 12.5px; word-break: break-word; }
+      .stage-controls { justify-content: space-between; width: 100%; }
+      .primary-btn { padding: 8px 14px; font-size: 12.5px; }
+
+      .section-header { margin-bottom: 16px; padding-bottom: 12px; }
+      .section-title-group { width: 100%; min-width: 0; }
+      .section-title-group h2 { font-size: 20px; }
+      .filter-actions { width: 100%; min-width: 0; }
+      .search-input { width: 100%; }
+      .search-input:focus { width: 100%; }
+      .filter-group { width: 100%; max-width: 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+      .filter-btn { white-space: nowrap; flex-shrink: 0; }
+      .uniform-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
       .side-ocean { display: none; }
-      .map-canvas { height: 640px; }
+
+      /* 群岛星图手机端适配：缩小浮岛节点，预览卡移到底部不遮挡地图 */
+      .map-toolbar { padding: 12px 14px; }
+      .map-canvas { height: 460px; border-radius: 18px; }
+      .map-thumb { width: 44px; height: 44px; border-width: 1.5px; }
+      .map-label { font-size: 9.5px; padding: 2px 6px; }
+      .sail-boat { width: 42px; height: 42px; }
+      .sail-boat svg { width: 42px; height: 42px; }
+      .compass-rose { width: 56px; height: 56px; left: 12px; bottom: 12px; }
+      .map-preview-card {
+        position: static;
+        width: 100%;
+        margin-top: 12px;
+      }
+
+      /* 灯箱手机端适配 */
       .lightbox { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
-      .lb-sidebar { max-height: 40vh; border-left: none; border-top: 1px solid rgba(255,255,255,0.1); }
+      .lb-stage img { max-width: 94%; max-height: 90%; }
+      .lb-top { top: 12px; left: 12px; right: 12px; }
+      .lb-top > span.lb-pill { display: none; }
+      .lb-toolbar { bottom: 12px; padding: 5px 8px; gap: 2px; max-width: 94vw; }
+      .lb-btn { padding: 5px 8px; font-size: 11px; }
+      .lb-sidebar { max-height: 38vh; padding: 16px; border-left: none; border-top: 1px solid rgba(255,255,255,0.1); }
     }
   </style>
 </head>
@@ -750,9 +801,10 @@
             </svg>
           </div>
         </div>
+      </div>
 
-        <!-- 停靠登岛预览卡 -->
-        <div class="map-preview-card" id="mapPreviewCard">
+      <!-- 停靠登岛预览卡（桌面悬浮在右下角，手机端自然排在下方不遮挡地图） -->
+      <div class="map-preview-card" id="mapPreviewCard">
           <div class="map-preview-top">
             <img id="mapPreviewImg" src="assets/13_bamboo_spring.jpg" alt="" />
             <div>
@@ -761,10 +813,9 @@
               <p id="mapPreviewDesc">点击任意海岛让小船扬帆前往，或点击下方按钮直接登岛看大图。</p>
             </div>
           </div>
-          <div class="map-preview-actions">
-            <span id="mapBoatCoord" style="font-family:var(--mono);font-size:11px;color:var(--text-dim);">坐标 10°E · 18°N</span>
-            <button class="primary-btn" id="mapBoardBtn" style="padding:7px 16px;font-size:12px;" type="button">登岛看大图 →</button>
-          </div>
+      <div class="map-preview-actions">
+          <span id="mapBoatCoord" style="font-family:var(--mono);font-size:11px;color:var(--text-dim);">坐标 10°E · 18°N</span>
+          <button class="primary-btn" id="mapBoardBtn" style="padding:7px 16px;font-size:12px;" type="button">登岛看大图 →</button>
         </div>
       </div>
     </section>
@@ -1025,8 +1076,8 @@
 
     function updateCoverflow() {
       const items = coverflow.querySelectorAll(".cf-item");
-      // 图片全幅展示范围不变（居中 + 左右各 3 张完整立体排布）
-      const spacing = window.innerWidth < 1180 ? 250 : 325;
+      // 图片全幅展示范围不变（居中 + 左右各 3 张完整立体排布），手机端自动收敛间距
+      const spacing = window.innerWidth < 720 ? 175 : window.innerWidth < 1180 ? 250 : 325;
       items.forEach((el, i) => {
         let offset = i - cfIdx;
         if (offset > islands.length / 2) offset -= islands.length;
@@ -1093,6 +1144,27 @@
       if (dx > 38) goCoverflow(cfIdx - 1);
       else if (dx < -38) goCoverflow(cfIdx + 1);
     });
+
+    // 手机端手指触摸左右滑动切图
+    let touchStartX = 0, touchStartY = 0, isTouchingCf = false;
+    coverflow.addEventListener("touchstart", e => {
+      if (e.touches.length !== 1) return;
+      isTouchingCf = true;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      cfImageHover = true;
+    }, { passive: true });
+    coverflow.addEventListener("touchend", e => {
+      cfImageHover = false;
+      if (!isTouchingCf) return;
+      isTouchingCf = false;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 32 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx > 0) goCoverflow(cfIdx - 1);
+        else goCoverflow(cfIdx + 1);
+      }
+    }, { passive: true });
 
     document.getElementById("cfPrev").addEventListener("click", () => goCoverflow(cfIdx - 1));
     document.getElementById("cfNext").addEventListener("click", () => goCoverflow(cfIdx + 1));
@@ -1519,6 +1591,35 @@
     });
     window.addEventListener("mousemove", e => { if (dragging) { panX = e.clientX - dx; panY = e.clientY - dy; applyZoom(); } });
     window.addEventListener("mouseup", () => { dragging = false; lbStage.classList.remove("dragging"); });
+
+    // 手机端灯箱支持单指拖动平移与双指捏合缩放
+    let lbPinchDist = 0, lbPinchZoom = 1;
+    lbStage.addEventListener("touchstart", e => {
+      if (e.target.closest(".lb-toolbar") || e.target.closest(".lb-top")) return;
+      if (e.touches.length === 1) {
+        dragging = true;
+        dx = e.touches[0].clientX - panX;
+        dy = e.touches[0].clientY - panY;
+      } else if (e.touches.length === 2) {
+        dragging = false;
+        lbPinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        lbPinchZoom = zoom;
+      }
+    }, { passive: true });
+    lbStage.addEventListener("touchmove", e => {
+      if (e.touches.length === 1 && dragging) {
+        e.preventDefault();
+        panX = e.touches[0].clientX - dx;
+        panY = e.touches[0].clientY - dy;
+        applyZoom();
+      } else if (e.touches.length === 2 && lbPinchDist > 0) {
+        e.preventDefault();
+        const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        zoom = Math.min(5, Math.max(0.6, +(lbPinchZoom * (dist / lbPinchDist)).toFixed(2)));
+        applyZoom();
+      }
+    }, { passive: false });
+    lbStage.addEventListener("touchend", () => { dragging = false; lbPinchDist = 0; });
 
     window.addEventListener("keydown", e => {
       keysPressed[e.key] = true;
