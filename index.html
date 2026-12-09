@@ -420,9 +420,13 @@
     }
 
     .map-thumb {
-      width: 82px; height: 82px; border-radius: 50%; overflow: hidden;
+      width: 72px; height: 72px; border-radius: 50%; overflow: hidden;
       border: 2px solid rgba(255, 255, 255, 0.22); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.68);
       background: #0b1628; transition: border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+    .map-node.major .map-thumb {
+      width: 92px; height: 92px;
+      border-width: 2.5px;
     }
     .map-node.lit .map-thumb {
       border-color: rgba(216, 180, 114, 0.65);
@@ -645,7 +649,8 @@
       .map-view { gap: 10px; }
       .map-canvas { height: 640px; border-radius: 18px; order: 3; }
       .map-toolbar { order: 1; }
-      .map-thumb { width: 42px; height: 42px; border-width: 1.5px; }
+      .map-thumb { width: 38px; height: 38px; border-width: 1.5px; }
+      .map-node.major .map-thumb { width: 52px; height: 52px; border-width: 2px; }
       .map-label { display: none; }
       .map-node.touching .map-label {
         display: block;
@@ -1356,19 +1361,25 @@
     });
 
     // ================= 3. 超大群岛星图 + 可交互红帆小船（桌面横版 / 手机竖版双坐标 + 沿曲线航行） =================
+    // 桌面横屏：按聚落 + 外海孤岛的天然疏密错落分布
     const desktopCoords = [
-      [10, 18], [22, 30], [13, 56], [26, 75], [36, 17],
-      [45, 44], [38, 66], [56, 20], [56, 75], [67, 39],
-      [73, 16], [79, 59], [89, 25], [90, 74], [46, 86],
-      [16, 84], [66, 86], [85, 43], [29, 46]
+      [11, 22], [19, 34], [12, 48], [24, 62],  // 西北海湾聚落
+      [39, 17], [48, 31], [42, 49], [56, 40],  // 中央主群岛
+      [35, 76], [52, 74], [61, 86],            // 南海群落
+      [74, 18], [84, 28], [78, 44],            // 东北星海群落
+      [88, 66], [76, 75], [87, 84],            // 东南岛链
+      [16, 83], [67, 58]                       // 远海孤岛
     ];
 
-    // 手机竖屏专属 S 形疏朗分布，互不重叠遮挡
+    // 手机竖屏：北屿聚落 / 中央海湾 / 外海孤岛 / 南海群落，大小与疏密错落有致
     const mobileCoords = [
-      [20, 8],  [56, 11], [82, 16], [42, 20], [16, 26],
-      [62, 30], [84, 36], [36, 40], [18, 47], [54, 51],
-      [82, 57], [40, 62], [18, 68], [62, 72], [84, 78],
-      [44, 83], [18, 89], [56, 92], [82, 92]
+      [18, 9],  [34, 14], [22, 22],            // 北部左群落
+      [76, 12], [85, 24],                      // 东北外海双岛
+      [48, 31], [62, 38], [36, 42], [54, 49],  // 中央主群岛环
+      [14, 52],                                // 西海孤岛
+      [84, 55], [74, 64], [86, 73],            // 东岸群落
+      [32, 65], [20, 74], [46, 77],            // 西南群岛
+      [68, 86], [84, 90], [26, 90]             // 南海远洋收尾
     ];
 
     let isMobileMap = window.innerWidth <= 720;
@@ -1486,7 +1497,7 @@
       islands.forEach((item, idx) => {
         const [x, y] = mapCoords[idx];
         const node = document.createElement("div");
-        node.className = "map-node";
+        node.className = `map-node${item.recent ? " major" : ""}`;
         node.style.left = `${x}%`; node.style.top = `${y}%`;
         node.style.setProperty("--node-color", item.toneHex);
         node.innerHTML = `<div class="map-thumb"><img src="${item.img}" alt="${item.title}" loading="lazy" /></div><span class="map-label">NO.${item.id} ${item.title}</span>`;
