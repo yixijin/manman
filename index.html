@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>慢慢生活 · SLOW LIFE — 等距主题岛概念原画展厅</title>
+  <style>
+    :root {
+      --bg: #060910;
+      --bg-card: rgba(15, 20, 31, 0.86);
+      --bg-stage: linear-gradient(180deg, rgba(16, 24, 38, 0.78) 0%, rgba(8, 12, 20, 0.92) 100%);
+      --bg-nav: rgba(6, 9, 16, 0.84);
+      --border: rgba(255, 255, 255, 0.085);
+      --border-gold: rgba(216, 180, 114, 0.52);
+      --text: #f5f2eb;
+      --text-secondary: #9ea4b0;
+      --text-dim: #646a76;
+      --gold: #d8b472;
+      --gold-soft: rgba(216, 180, 114, 0.14);
+      --aura-color: #22c55e;
+      --season-tint: #f472b6;
+      --sea-tint: #0b7fde;
+      --shadow-card: 0 26px 60px rgba(0, 0, 0, 0.6);
+      --serif: "Songti SC", "Noto Serif SC", "SimSun", Georgia, serif;
+      --sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .ambient-aura {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(ellipse 72% 48% at 50% 6%, color-mix(in srgb, var(--aura-color) 24%, transparent), transparent 72%),
+        radial-gradient(ellipse 52% 46% at 10% 35%, color-mix(in srgb, var(--sea-tint) 18%, transparent), transparent 70%),
+        radial-gradient(ellipse 52% 46% at 90% 35%, color-mix(in srgb, var(--season-tint) 15%, transparent), transparent 70%);
+      transition: background 1s ease;
+    }
+
+    /* 首页两侧同风格大海波纹与浮岛虚影 */
+    .side-ocean {
+      position: fixed; top: 0; bottom: 0; width: 24vw; max-width: 380px; min-width: 140px;
+      pointer-events: none; z-index: 0; opacity: 0.42; transition: opacity 0.6s ease;
+    }
+    .side-ocean.left {
+      left: 0;
+      mask-image: linear-gradient(to right, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 55%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 55%, transparent 100%);
+    }
+    .side-ocean.right {
+      right: 0; transform: scaleX(-1);
+      mask-image: linear-gradient(to right, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 55%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 55%, transparent 100%);
+    }
+    .side-ocean svg { width: 100%; height: 100%; display: block; }
+    .wave-drift-1 { animation: waveDrift 14s ease-in-out infinite alternate; }
+    .wave-drift-2 { animation: waveDrift 19s ease-in-out infinite alternate-reverse; }
+    .island-float { animation: floatSlow 9s ease-in-out infinite alternate; }
+    @keyframes waveDrift { from { transform: translateY(0) translateX(0); } to { transform: translateY(-18px) translateX(12px); } }
+    @keyframes floatSlow { from { transform: translateY(0); } to { transform: translateY(-14px); } }
+
+    #seasonCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+
+    /* 点击海面涟漪 + 指针季节星尘 */
+    .click-ripple {
+      position: fixed; width: 18px; height: 18px; border-radius: 50%;
+      border: 1.5px solid var(--season-tint);
+      box-shadow: 0 0 14px color-mix(in srgb, var(--season-tint) 60%, transparent);
+      transform: translate(-50%, -50%) scale(1); pointer-events: none; z-index: 3;
+      animation: rippleOut 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes rippleOut {
+      0% { opacity: 0.85; transform: translate(-50%, -50%) scale(0.8); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(7.5); }
+    }
+
+    .cursor-spark {
+      position: fixed; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--season-tint);
+      box-shadow: 0 0 10px var(--season-tint);
+      pointer-events: none; z-index: 4;
+      transform: translate(-50%, -50%);
+      animation: sparkFade 0.65s ease-out forwards;
+    }
+    @keyframes sparkFade {
+      0% { opacity: 0.75; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -90%) scale(0.2); }
+    }
+
+    /* 顶部清爽导航栏 */
+    .nav {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      background: var(--bg-nav); border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1560px; margin: 0 auto; padding: 13px 36px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold), #f3d598);
+      color: #0b0d12; font-family: var(--serif); font-weight: 700; font-size: 17px;
+      display: grid; place-items: center; box-shadow: 0 6px 18px rgba(216, 180, 114, 0.3);
+    }
+    .brand .cn { font-family: var(--serif); font-size: 19px; font-weight: 600; letter-spacing: 0.12em; }
+    .brand .en { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.2em; color: var(--gold); margin-left: 4px; }
+
+    .nav-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .nav-tabs {
+      display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border);
+    }
+    .nav-tab {
+      border: none; background: transparent; color: var(--text-secondary);
+      padding: 6px 16px; border-radius: 999px; font-size: 12.5px; cursor: pointer; transition: all 0.22s ease;
+    }
+    .nav-tab:hover { color: var(--text); }
+    .nav-tab.active { background: var(--text); color: var(--bg); font-weight: 600; }
+
+    .season-bar {
+      display: inline-flex; align-items: center; gap: 3px; padding: 3px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border);
+    }
+    .season-btn {
+      border: none; background: transparent; color: var(--text-secondary);
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; cursor: pointer; transition: all 0.22s ease;
+    }
+    .season-btn:hover { color: var(--text); }
+    .season-btn.active {
+      background: color-mix(in srgb, var(--season-tint) 24%, transparent); color: #fff;
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--season-tint) 65%, transparent); font-weight: 600;
+    }
+
+    .explore-badge {
+      padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border-gold);
+      background: var(--gold-soft); color: var(--gold);
+      font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.06em;
+    }
+
+    .page {
+      position: relative; z-index: 5; max-width: 1520px; margin: 0 auto; padding: 24px 36px 96px;
+    }
+
+    /* ================= 置顶 3D 悬浮巡礼展厅（紧凑聚焦左右范围 + 仅悬停图画暂停） ================= */
+    .stage-hero {
+      position: relative; border-radius: 28px; background: var(--bg-stage);
+      border: 1px solid var(--border); padding: 26px 36px 24px; margin-bottom: 50px;
+      overflow: hidden; box-shadow: var(--shadow-card); backdrop-filter: blur(12px);
+    }
+    .stage-top-meta {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 6px;
+    }
+    .stage-eyebrow {
+      display: inline-flex; align-items: center; gap: 9px;
+      font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.16em; color: var(--gold);
+    }
+    .stage-eyebrow::before {
+      content: ""; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--aura-color); box-shadow: 0 0 12px var(--aura-color); transition: background 0.5s ease;
+    }
+    .stage-hint { font-size: 12.5px; color: var(--text-secondary); }
+
+    /* 全幅展示图片范围不变 */
+    .coverflow-frame {
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .coverflow {
+      position: relative; width: 100%; height: 540px; perspective: 1700px;
+      display: flex; align-items: center; justify-content: center;
+      user-select: none;
+    }
+
+    /* 仅居中收窄的滑动交互热区（减少左右滑动触发范围，不影响视觉展示宽度） */
+    .swipe-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 520px;
+      max-width: 72vw;
+      transform: translateX(-50%);
+      z-index: 25;
+      cursor: grab;
+      pointer-events: none;
+    }
+
+    .stage-floor-glow {
+      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+      width: 520px; height: 54px; border-radius: 50%;
+      background: radial-gradient(ellipse at center, color-mix(in srgb, var(--aura-color) 42%, transparent), transparent 72%);
+      filter: blur(14px); pointer-events: none; transition: background 0.6s ease;
+    }
+
+    .cf-item {
+      position: absolute; width: 455px; aspect-ratio: 1 / 1; border-radius: 24px;
+      overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 34px 80px rgba(0, 0, 0, 0.72);
+      transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease, filter 0.42s ease, border-color 0.3s ease;
+      cursor: pointer; background: #0b1628;
+    }
+    .cf-item.is-center {
+      border-color: var(--border-gold);
+      box-shadow: 0 38px 90px rgba(0, 0, 0, 0.82), 0 0 55px color-mix(in srgb, var(--aura-color) 32%, transparent);
+    }
+    .cf-item img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+
+    .cf-badge {
+      position: absolute; top: 14px; left: 14px; padding: 5px 12px; border-radius: 999px;
+      background: rgba(6, 9, 16, 0.8); border: 1px solid var(--border-gold);
+      color: #f3d598; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; backdrop-filter: blur(8px);
+    }
+
+    .dot-ruler { display: flex; justify-content: center; align-items: center; gap: 7px; margin: 6px 0 18px; }
+    .dot-pip {
+      width: 7px; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.22);
+      border: none; cursor: pointer; transition: all 0.28s ease; padding: 0;
+    }
+    .dot-pip:hover { background: var(--gold); transform: scale(1.35); }
+    .dot-pip.active { width: 28px; background: var(--gold); box-shadow: 0 0 12px var(--gold-soft); }
+
+    .stage-bottom {
+      display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center;
+      padding-top: 18px; border-top: 1px solid var(--border);
+    }
+    .cf-details { display: flex; flex-direction: column; gap: 6px; }
+    .cf-title-row { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+    .cf-title { font-family: var(--serif); font-size: 28px; font-weight: 600; letter-spacing: 0.04em; }
+    .cf-cat { font-family: var(--mono); font-size: 12px; color: var(--gold); }
+    .cf-desc { font-size: 14px; color: var(--text-secondary); max-width: 780px; }
+
+    .stage-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .circle-btn {
+      width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05); color: var(--text); font-size: 14px;
+      cursor: pointer; display: grid; place-items: center; transition: all 0.2s ease;
+    }
+    .circle-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+    .primary-btn {
+      padding: 10px 22px; border-radius: 999px; border: 1px solid var(--gold);
+      background: var(--gold); color: #080a0f; font-size: 13.5px; font-weight: 700; cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .primary-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(216, 180, 114, 0.35); }
+
+    .progress-line { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(255, 255, 255, 0.06); }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), #fde047); transition: width 0.1s linear; }
+
+    /* ================= 搜索 + 筛选 + 收藏区 ================= */
+    .section-header {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 16px; margin-bottom: 28px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .section-title-group h2 { font-family: var(--serif); font-size: 25px; font-weight: 600; letter-spacing: 0.06em; }
+    .section-title-group p { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+
+    .filter-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .search-input {
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04); color: var(--text); font-size: 12.5px; width: 175px; outline: none;
+      transition: border-color 0.2s ease, width 0.25s ease;
+    }
+    .search-input:focus { border-color: var(--gold); width: 220px; }
+    .search-input::placeholder { color: var(--text-dim); }
+
+    .filter-group { display: flex; flex-wrap: wrap; gap: 7px; }
+    .filter-btn {
+      border: 1px solid var(--border); background: transparent; color: var(--text-secondary);
+      padding: 7px 14px; border-radius: 999px; font-size: 12.5px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .filter-btn:hover { color: var(--text); border-color: var(--gold); }
+    .filter-btn.active { background: var(--gold-soft); color: var(--gold); border-color: var(--gold); font-weight: 600; }
+
+    .surprise-btn {
+      border: 1px solid rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc; padding: 7px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .surprise-btn:hover { background: rgba(56, 189, 248, 0.22); }
+
+    /* ================= 3D 光影微倾卡片画廊 ================= */
+    .uniform-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
+
+    .card {
+      position: relative; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; cursor: pointer;
+      transform-style: preserve-3d; will-change: transform; backdrop-filter: blur(10px);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.3s ease;
+    }
+    .card-glare { position: absolute; inset: 0; pointer-events: none; z-index: 3; opacity: 0; transition: opacity 0.25s ease; }
+    .card:hover {
+      border-color: color-mix(in srgb, var(--card-accent, var(--gold)) 58%, transparent);
+      box-shadow: var(--shadow-card), 0 0 32px color-mix(in srgb, var(--card-accent, var(--gold)) 16%, transparent);
+    }
+
+    .card-img-wrap { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: #0b1628; }
+    .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+    .card:hover .card-img-wrap img { transform: scale(1.04); }
+
+    .new-ribbon {
+      position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(6, 9, 16, 0.8); border: 1px solid var(--border-gold);
+      color: #f3d598; font-family: var(--mono); font-size: 10.5px; font-weight: 700; backdrop-filter: blur(8px); z-index: 2;
+    }
+    .visited-dot {
+      position: absolute; bottom: 12px; left: 12px; padding: 3px 9px; border-radius: 999px;
+      background: rgba(34, 197, 94, 0.2); border: 1px solid rgba(34, 197, 94, 0.55);
+      color: #86efac; font-size: 10.5px; font-weight: 600; backdrop-filter: blur(6px); z-index: 2;
+    }
+    .fav-btn {
+      position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(6, 9, 16, 0.65); backdrop-filter: blur(8px);
+      color: #fff; font-size: 15px; display: grid; place-items: center; cursor: pointer; z-index: 4;
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+    .fav-btn:hover { transform: scale(1.14); background: rgba(6, 9, 16, 0.88); }
+    .fav-btn.faved { color: #f43f5e; border-color: rgba(244, 63, 94, 0.65); background: rgba(244, 63, 94, 0.2); }
+
+    .card-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .card-title-row { display: flex; align-items: baseline; gap: 8px; }
+    .card-num { font-family: var(--mono); font-size: 11px; color: var(--gold); }
+    .card-title { font-family: var(--serif); font-size: 17px; font-weight: 600; }
+    .card-cat { font-size: 11px; color: var(--text-dim); white-space: nowrap; }
+    .card-desc { font-size: 12.5px; color: var(--text-secondary); line-height: 1.65; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .card-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .swatches { display: flex; gap: 7px; }
+    .swatch { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.35); cursor: pointer; transition: transform 0.18s ease; }
+    .swatch:hover { transform: scale(1.28); }
+    .card-action { font-family: var(--mono); font-size: 11px; color: var(--text-dim); }
+    .card:hover .card-action { color: var(--gold); }
+
+    /* ================= 超大版：群岛航海星图 + 互动小船 ================= */
+    .map-view { display: none; flex-direction: column; gap: 18px; }
+    .map-view.active { display: flex; }
+
+    .map-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; padding: 14px 20px; border-radius: 16px;
+      background: var(--bg-card); border: 1px solid var(--border);
+    }
+
+    .map-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .map-btn {
+      padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04); color: var(--text); font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .map-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .map-btn.active { background: var(--gold); color: #080a0f; border-color: var(--gold); }
+
+    .map-canvas {
+      position: relative;
+      height: 860px;
+      width: 100%;
+      border-radius: 26px;
+      overflow: hidden;
+      border: 1px solid var(--border-gold);
+      background:
+        linear-gradient(rgba(125, 211, 252, 0.045) 1px, transparent 1px) 0 0 / 70px 70px,
+        linear-gradient(90deg, rgba(125, 211, 252, 0.045) 1px, transparent 1px) 0 0 / 70px 70px,
+        radial-gradient(circle at 18% 25%, rgba(14, 165, 233, 0.3), transparent 44%),
+        radial-gradient(circle at 82% 72%, rgba(124, 58, 237, 0.2), transparent 46%),
+        radial-gradient(circle at 50% 50%, #072240 0%, #041020 100%);
+      box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.72), 0 30px 80px rgba(0, 0, 0, 0.6);
+      cursor: crosshair;
+      user-select: none;
+    }
+
+    .map-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .map-route-line { stroke-dasharray: 7 7; animation: dashflow 20s linear infinite; }
+    @keyframes dashflow { from { stroke-dashoffset: 140; } to { stroke-dashoffset: 0; } }
+
+    /* 罗盘玫瑰装饰 */
+    .compass-rose {
+      position: absolute; left: 26px; bottom: 26px; width: 92px; height: 92px;
+      opacity: 0.45; pointer-events: none; z-index: 2;
+    }
+
+    .map-node {
+      position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column;
+      align-items: center; gap: 6px; cursor: pointer; z-index: 5;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease, opacity 0.35s ease;
+      filter: brightness(0.32) saturate(0.3);
+      opacity: 0.62;
+    }
+    .map-node:hover {
+      opacity: 0.85;
+      filter: brightness(0.62) saturate(0.7);
+      z-index: 15;
+    }
+    /* 小船触碰后点亮 */
+    .map-node.lit {
+      filter: brightness(0.95) saturate(1);
+      opacity: 0.95;
+    }
+    /* 小船正在触碰时完全点亮并大幅放大 */
+    .map-node.touching {
+      transform: translate(-50%, -50%) scale(1.56);
+      filter: brightness(1.12) saturate(1.15);
+      opacity: 1;
+      z-index: 26;
+    }
+
+    .map-thumb {
+      width: 82px; height: 82px; border-radius: 50%; overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.22); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.68);
+      background: #0b1628; transition: border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+    .map-node.lit .map-thumb {
+      border-color: rgba(216, 180, 114, 0.65);
+    }
+    .map-node.touching .map-thumb {
+      border-color: #fde047;
+      border-width: 3px;
+      box-shadow: 0 0 38px color-mix(in srgb, var(--node-color, var(--gold)) 90%, transparent), 0 0 18px rgba(253, 224, 71, 0.65);
+    }
+    .map-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .map-label {
+      padding: 3px 10px; border-radius: 999px; background: rgba(6, 9, 16, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.16); font-size: 11.5px; color: #f5f2eb; white-space: nowrap;
+      backdrop-filter: blur(8px);
+    }
+
+    /* 互动航海小船 */
+    .sail-boat {
+      position: absolute;
+      width: 58px;
+      height: 58px;
+      transform: translate(-50%, -50%);
+      z-index: 28;
+      pointer-events: none;
+      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.65));
+    }
+
+    .boat-bob {
+      width: 100%;
+      height: 100%;
+      animation: boatBob 2.2s ease-in-out infinite alternate;
+    }
+    @keyframes boatBob {
+      from { transform: translateY(0px) rotate(-3deg); }
+      to { transform: translateY(-4px) rotate(3deg); }
+    }
+
+    /* 小船航行水花波纹 */
+    .boat-wake {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(186, 230, 253, 0.7);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 4;
+      animation: wakeFade 1.1s ease-out forwards;
+    }
+    @keyframes wakeFade {
+      0% { opacity: 0.8; transform: translate(-50%, -50%) scale(0.5); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(2.8); }
+    }
+
+    /* 航海停靠预览卡 */
+    .map-preview-card {
+      position: absolute; right: 24px; bottom: 24px; width: 340px; padding: 16px; border-radius: 18px;
+      background: rgba(8, 13, 24, 0.92); border: 1px solid var(--border-gold); backdrop-filter: blur(18px);
+      display: flex; flex-direction: column; gap: 12px; z-index: 35; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+    }
+    .map-preview-top { display: flex; gap: 14px; align-items: center; }
+    .map-preview-card img { width: 82px; height: 82px; border-radius: 12px; object-fit: cover; flex-shrink: 0; cursor: zoom-in; }
+    .map-preview-card h4 { font-family: var(--serif); font-size: 17px; margin-bottom: 4px; }
+    .map-preview-card p { font-size: 12px; color: #a7b4c7; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .map-preview-actions { display: flex; justify-content: space-between; align-items: center; }
+
+    /* ================= 色温光谱墙 ================= */
+    .spectrum-view { display: none; flex-direction: column; gap: 28px; }
+    .spectrum-view.active { display: flex; }
+    .spectrum-band { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 22px 24px; display: flex; flex-direction: column; gap: 16px; backdrop-filter: blur(10px); }
+    .spectrum-band-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .spectrum-tag { display: inline-flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: 18px; font-weight: 600; }
+    .spectrum-dot { width: 14px; height: 14px; border-radius: 50%; }
+    .spectrum-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+    .mini-tile { border-radius: 12px; overflow: hidden; background: #0b1018; border: 1px solid var(--border); cursor: pointer; transition: transform 0.22s ease, border-color 0.22s ease; }
+    .mini-tile:hover { transform: translateY(-4px); border-color: var(--gold); }
+    .mini-tile img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; }
+    .mini-tile-cap { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+
+    /* ================= 沉浸式灯箱 ================= */
+    .lightbox { position: fixed; inset: 0; z-index: 100; background: rgba(5, 7, 10, 0.96); backdrop-filter: blur(20px); display: none; grid-template-columns: minmax(0, 1fr) 360px; }
+    .lightbox.open { display: grid; }
+    .lightbox.pure { grid-template-columns: minmax(0, 1fr) 0px; }
+    .lightbox.pure .lb-sidebar { padding: 0; opacity: 0; overflow: hidden; border: none; }
+
+    .lb-stage { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: grab; user-select: none; }
+    .lb-stage.dragging { cursor: grabbing; }
+    .lb-stage img { max-width: 88%; max-height: 88%; border-radius: 12px; transform-origin: center center; pointer-events: none; }
+
+    .lb-top { position: absolute; top: 20px; left: 24px; right: 24px; display: flex; justify-content: space-between; pointer-events: none; }
+    .lb-top > * { pointer-events: auto; }
+    .lb-pill { padding: 7px 14px; border-radius: 999px; background: rgba(16, 19, 26, 0.82); border: 1px solid rgba(255,255,255,0.12); color: #cbd5e1; font-size: 12px; cursor: pointer; }
+    .lb-pill:hover { color: #fff; border-color: var(--gold); }
+
+    .lb-toolbar { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; background: rgba(16, 19, 26, 0.88); border: 1px solid rgba(255,255,255,0.12); }
+    .lb-btn { border: none; background: transparent; color: #cbd5e1; padding: 6px 12px; border-radius: 999px; font-size: 12px; cursor: pointer; }
+    .lb-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+
+    .lb-sidebar { background: #0d1017; border-left: 1px solid rgba(255,255,255,0.08); padding: 26px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
+    .lb-close { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.15); background: transparent; color: #fff; font-size: 18px; cursor: pointer; }
+
+    .empty-state { grid-column: 1 / -1; text-align: center; padding: 64px 20px; color: var(--text-secondary); border: 1px dashed var(--border); border-radius: 18px; }
+    .toast { position: fixed; bottom: 24px; right: 24px; z-index: 200; padding: 10px 18px; border-radius: 999px; background: var(--text); color: var(--bg); font-size: 12.5px; font-weight: 600; opacity: 0; transform: translateY(10px); transition: all 0.2s ease; pointer-events: none; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1180px) {
+      .coverflow { height: 440px; }
+      .cf-item { width: 360px; }
+      .side-ocean { opacity: 0.22; }
+    }
+    @media (max-width: 1060px) {
+      .uniform-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stage-bottom { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .page { padding: 18px 16px 64px; }
+      .nav-inner { padding: 12px 16px; }
+      .coverflow { height: 340px; }
+      .cf-item { width: 265px; }
+      .uniform-grid { grid-template-columns: 1fr; }
+      .side-ocean { display: none; }
+      .map-canvas { height: 640px; }
+      .lightbox { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+      .lb-sidebar { max-height: 40vh; border-left: none; border-top: 1px solid rgba(255,255,255,0.1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-aura"></div>
+
+  <!-- 首页左侧大海波纹与浮岛虚影 -->
+  <div class="side-ocean left" aria-hidden="true">
+    <svg viewBox="0 0 360 1000" preserveAspectRatio="xMinYMid slice">
+      <defs>
+        <linearGradient id="oceanGradL" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#0b7fde" stop-opacity="0.55" />
+          <stop offset="55%" stop-color="#0d5c9e" stop-opacity="0.32" />
+          <stop offset="100%" stop-color="#060910" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="islandGradL" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28" />
+          <stop offset="100%" stop-color="#0b7fde" stop-opacity="0.06" />
+        </linearGradient>
+      </defs>
+      <rect width="360" height="1000" fill="url(#oceanGradL)" />
+      <g class="wave-drift-1" stroke="#7dd3fc" stroke-opacity="0.22" stroke-width="2" fill="none" stroke-linecap="round">
+        <path d="M-20 120 Q40 100 100 120 T220 120" />
+        <path d="M10 190 Q75 170 140 190 T260 190" />
+        <path d="M-30 340 Q40 315 110 340 T250 340" />
+        <path d="M20 520 Q90 498 160 520 T290 520" />
+        <path d="M-10 700 Q60 678 130 700 T260 700" />
+        <path d="M0 860 Q75 838 150 860 T280 860" />
+      </g>
+      <g class="wave-drift-2" stroke="#bae6fd" stroke-opacity="0.14" stroke-width="1.5" fill="none" stroke-linecap="round">
+        <path d="M30 260 Q95 245 160 260 T270 260" />
+        <path d="M-20 440 Q55 422 130 440 T260 440" />
+        <path d="M15 620 Q85 602 155 620 T280 620" />
+        <path d="M-15 790 Q60 770 135 790 T260 790" />
+      </g>
+      <g class="island-float">
+        <ellipse cx="95" cy="300" rx="90" ry="38" fill="none" stroke="#bae6fd" stroke-opacity="0.22" stroke-width="2" />
+        <path d="M22 292 L95 252 L168 292 L95 330 Z" fill="url(#islandGradL)" stroke="#7dd3fc" stroke-opacity="0.25" />
+        <path d="M56 274 L95 224 L132 274 Z" fill="#38bdf8" fill-opacity="0.14" />
+        <ellipse cx="120" cy="680" rx="108" ry="44" fill="none" stroke="#bae6fd" stroke-opacity="0.18" stroke-width="2" />
+        <path d="M32 672 L120 626 L208 672 L120 718 Z" fill="url(#islandGradL)" stroke="#7dd3fc" stroke-opacity="0.2" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- 首页右侧大海波纹与浮岛虚影 -->
+  <div class="side-ocean right" aria-hidden="true">
+    <svg viewBox="0 0 360 1000" preserveAspectRatio="xMinYMid slice">
+      <rect width="360" height="1000" fill="url(#oceanGradL)" />
+      <g class="wave-drift-2" stroke="#7dd3fc" stroke-opacity="0.22" stroke-width="2" fill="none" stroke-linecap="round">
+        <path d="M-20 150 Q40 130 100 150 T220 150" />
+        <path d="M10 280 Q75 260 140 280 T260 280" />
+        <path d="M-30 460 Q40 435 110 460 T250 460" />
+        <path d="M20 640 Q90 618 160 640 T290 640" />
+        <path d="M-10 820 Q60 798 130 820 T260 820" />
+      </g>
+      <g class="island-float">
+        <ellipse cx="105" cy="240" rx="95" ry="40" fill="none" stroke="#bae6fd" stroke-opacity="0.2" stroke-width="2" />
+        <path d="M28 232 L105 190 L182 232 L105 274 Z" fill="url(#islandGradL)" stroke="#7dd3fc" stroke-opacity="0.22" />
+        <ellipse cx="90" cy="610" rx="82" ry="34" fill="none" stroke="#bae6fd" stroke-opacity="0.18" stroke-width="2" />
+        <path d="M26 602 L90 568 L154 602 L90 636 Z" fill="url(#islandGradL)" stroke="#7dd3fc" stroke-opacity="0.2" />
+      </g>
+    </svg>
+  </div>
+
+  <canvas id="seasonCanvas"></canvas>
+
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-mark">慢</div>
+        <div>
+          <span class="cn">慢慢生活</span>
+          <span class="en">SLOW LIFE</span>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <div class="nav-tabs">
+          <button class="nav-tab active" data-tab="gallery" type="button">首页画廊</button>
+          <button class="nav-tab" data-tab="map" type="button">群岛星图</button>
+          <button class="nav-tab" data-tab="spectrum" type="button">色温光谱</button>
+        </div>
+
+        <div class="season-bar" id="seasonBar" title="切换春夏秋冬四季氛围">
+          <button class="season-btn active" data-season="spring" type="button">🌸 春</button>
+          <button class="season-btn" data-season="summer" type="button">☀️ 夏</button>
+          <button class="season-btn" data-season="autumn" type="button">🍁 秋</button>
+          <button class="season-btn" data-season="winter" type="button">❄️ 冬</button>
+        </div>
+
+        <div class="explore-badge" id="exploreBadge" title="点击任意海岛看大图即自动点亮探索印章">🧭 已探索 0 / 19</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- 1. 首页画廊视图 -->
+    <section id="tab-gallery">
+      <div class="stage-hero" id="stageHero">
+        <div class="stage-top-meta">
+          <div class="stage-eyebrow" id="stageBadge">3D 悬浮巡礼 · NO.01 / 19</div>
+          <div class="stage-hint">🖱️ 仅悬停图画时暂停自动计时 · 滚轮/轻滑切换 · 点击 C 位放大</div>
+        </div>
+
+        <div class="coverflow-frame">
+          <div class="coverflow" id="coverflow">
+            <div class="stage-floor-glow"></div>
+          </div>
+        </div>
+
+        <div class="dot-ruler" id="dotRuler"></div>
+
+        <div class="stage-bottom">
+          <div class="cf-details">
+            <div class="cf-title-row">
+              <h2 class="cf-title" id="cfTitle"></h2>
+              <span class="cf-cat" id="cfMeta"></span>
+            </div>
+            <p class="cf-desc" id="cfDesc"></p>
+          </div>
+          <div class="stage-controls">
+            <button class="circle-btn" id="cfPrev" type="button" title="上一张">←</button>
+            <button class="circle-btn" id="cfPause" type="button" title="手动暂停/继续">❚❚</button>
+            <button class="circle-btn" id="cfNext" type="button" title="下一张">→</button>
+            <button class="primary-btn" id="cfInspect" type="button">放大看细节</button>
+          </div>
+        </div>
+        <div class="progress-line"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>全系列典藏图录</h2>
+          <p>按指定倒序排布 · 悬停卡片感受 3D 光影微倾 · 点击空白处荡开海面涟漪</p>
+        </div>
+        <div class="filter-actions">
+          <input class="search-input" id="searchInput" type="search" placeholder="搜索岛名/元素 (如: 烟花/火车)" />
+          <div class="filter-group" id="filterGroup">
+            <button class="filter-btn active" data-filter="all" type="button">全部 (19)</button>
+            <button class="filter-btn" data-filter="fav" id="favFilterBtn" type="button">♥ 收藏 (0)</button>
+            <button class="filter-btn" data-filter="国风雅韵" type="button">国风雅韵</button>
+            <button class="filter-btn" data-filter="奇幻童话" type="button">奇幻童话</button>
+            <button class="filter-btn" data-filter="甜品果趣" type="button">甜品果趣</button>
+            <button class="filter-btn" data-filter="现代生活" type="button">现代生活</button>
+          </div>
+          <button class="surprise-btn" id="surpriseBtn" type="button">✦ 随机邂逅</button>
+        </div>
+      </div>
+
+      <div class="uniform-grid" id="uniformGrid"></div>
+    </section>
+
+    <!-- 2. 超大版群岛航海星图 + 小船互动 -->
+    <section id="tab-map" class="map-view">
+      <div class="map-toolbar">
+        <div>
+          <h2 style="font-family:var(--serif);font-size:22px;letter-spacing:0.06em;">慢慢生活 · 群岛航海星图</h2>
+          <p style="font-size:12.5px;color:var(--text-secondary);margin-top:2px;">
+            ⛵ 点击任意海岛或海面即可驾驶红帆小船前往（支持键盘 W/A/S/D 或方向键自由开船）
+          </p>
+        </div>
+        <div class="map-controls">
+          <button class="map-btn" id="autoSailBtn" type="button">⛵ 自动巡航环游</button>
+          <button class="map-btn" id="randomSailBtn" type="button">🎲 随机扬帆</button>
+          <button class="map-btn" id="toggleRouteBtn" type="button">航线：按序号</button>
+        </div>
+      </div>
+
+      <div class="map-canvas" id="mapCanvas">
+        <svg class="map-svg" id="mapSvg" viewBox="0 0 1000 600" preserveAspectRatio="none"></svg>
+
+        <!-- 航海罗盘玫瑰 -->
+        <svg class="compass-rose" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="44" fill="none" stroke="#d8b472" stroke-width="1" stroke-dasharray="3 3" />
+          <polygon points="50,6 56,44 50,50 44,44" fill="#d8b472" />
+          <polygon points="50,94 56,56 50,50 44,56" fill="#7dd3fc" fill-opacity="0.6" />
+          <polygon points="6,50 44,44 50,50 44,56" fill="#7dd3fc" fill-opacity="0.6" />
+          <polygon points="94,50 56,44 50,50 56,56" fill="#7dd3fc" fill-opacity="0.6" />
+          <text x="50" y="18" text-anchor="middle" fill="#f5f2eb" font-size="8" font-family="monospace">N</text>
+        </svg>
+
+        <!-- 可交互红帆小船 -->
+        <div class="sail-boat" id="sailBoat" style="left: 10%; top: 18%;">
+          <div class="boat-bob">
+            <svg viewBox="0 0 64 64" width="58" height="58">
+              <!-- 水面光晕 -->
+              <ellipse cx="32" cy="48" rx="22" ry="7" fill="rgba(125,211,252,0.35)" />
+              <!-- 船身 -->
+              <path d="M12 40 Q32 52 52 40 L47 47 Q32 54 17 47 Z" fill="#b45309" stroke="#fde68a" stroke-width="1.5" />
+              <path d="M14 40 L50 40 L48 44 L16 44 Z" fill="#d97706" />
+              <!-- 桅杆 -->
+              <line x1="31" y1="12" x2="31" y2="40" stroke="#fef3c7" stroke-width="2.2" stroke-linecap="round" />
+              <!-- 主红帆 -->
+              <path d="M32 14 Q48 24 44 37 L32 37 Z" fill="#ef4444" stroke="#fecaca" stroke-width="1" />
+              <!-- 副白帆 -->
+              <path d="M30 18 Q19 27 21 37 L30 37 Z" fill="#f8fafc" />
+              <!-- 顶旗 -->
+              <polygon points="31,12 39,14 31,16" fill="#fbbf24" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- 停靠登岛预览卡 -->
+        <div class="map-preview-card" id="mapPreviewCard">
+          <div class="map-preview-top">
+            <img id="mapPreviewImg" src="assets/13_bamboo_spring.jpg" alt="" />
+            <div>
+              <div id="mapPreviewStatus" style="font-family:var(--mono);font-size:10.5px;color:var(--gold);margin-bottom:2px;">⛵ 当前停靠</div>
+              <h4 id="mapPreviewTitle">NO.01 国风春竹荷韵岛</h4>
+              <p id="mapPreviewDesc">点击任意海岛让小船扬帆前往，或点击下方按钮直接登岛看大图。</p>
+            </div>
+          </div>
+          <div class="map-preview-actions">
+            <span id="mapBoatCoord" style="font-family:var(--mono);font-size:11px;color:var(--text-dim);">坐标 10°E · 18°N</span>
+            <button class="primary-btn" id="mapBoardBtn" style="padding:7px 16px;font-size:12px;" type="button">登岛看大图 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 色温光谱墙 -->
+    <section id="tab-spectrum" class="spectrum-view"></section>
+  </main>
+
+  <!-- 沉浸式灯箱 -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lb-stage" id="lbStage">
+      <div class="lb-top">
+        <div style="display:flex;gap:8px;">
+          <button class="lb-pill" id="toggleSidebarBtn" type="button">隐藏设定栏</button>
+          <button class="lb-pill" id="lbFavBtn" type="button">♡ 收藏此岛</button>
+        </div>
+        <span class="lb-pill" style="cursor:default;">滚轮缩放 · 拖拽平移 · ←/→ 切换</span>
+      </div>
+      <img id="lbImg" src="" alt="" />
+      <div class="lb-toolbar">
+        <button class="lb-btn" id="lbPrev" type="button">← 上一张</button>
+        <button class="lb-btn" id="lbZoomOut" type="button">－</button>
+        <span style="font-family:var(--mono);font-size:11.5px;color:#d8b472;min-width:46px;text-align:center;" id="lbZoomReadout">100%</span>
+        <button class="lb-btn" id="lbZoomIn" type="button">＋</button>
+        <button class="lb-btn" id="lbReset" type="button">还原</button>
+        <button class="lb-btn" id="lbNext" type="button">下一张 →</button>
+      </div>
+    </div>
+
+    <aside class="lb-sidebar">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,0.08);">
+        <div>
+          <div id="lbNum" style="font-family:var(--mono);font-size:11px;color:#d8b472;"></div>
+          <h2 id="lbTitle" style="font-family:var(--serif);font-size:22px;margin-top:4px;"></h2>
+        </div>
+        <button class="lb-close" id="lbClose" type="button">×</button>
+      </div>
+      <div>
+        <div style="font-family:var(--mono);font-size:10.5px;letter-spacing:0.16em;color:#d8b472;margin-bottom:8px;">CONCEPT</div>
+        <p id="lbDesc" style="font-size:13.5px;color:#9ea4b0;line-height:1.75;"></p>
+      </div>
+      <div>
+        <div style="font-family:var(--mono);font-size:10.5px;letter-spacing:0.16em;color:#d8b472;margin-bottom:8px;">PALETTE · 点击复制</div>
+        <div id="lbColors" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>
+      </div>
+      <div>
+        <div style="font-family:var(--mono);font-size:10.5px;letter-spacing:0.16em;color:#d8b472;margin-bottom:8px;">SPATIAL ANCHORS</div>
+        <ul id="lbAnchors" style="list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#9ea4b0;"></ul>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const islands = [
+      { id: "01", recent: true, category: "国风雅韵", tone: "青绿生机", toneHex: "#22C55E", title: "国风春竹荷韵岛", img: "assets/13_bamboo_spring.jpg", desc: "苍翠卷曲嫩叶托起整座春山岛屿，飞瀑顺着竹节滑道涌入枯山水莲池，白鹤翩跹、山桃绽放，清雅灵动。", colors: ["#0B7FDE", "#8BD436", "#1F8A70", "#F59E0B"], anchors: ["后排高点：绿瓦八角亭与竹林雅舍", "主动线：竹筒飞瀑水渠贯穿山腰", "视觉中心：枯山水纹与荷花泉池", "迎宾入口：春桃牌坊与沙滩竹筏"] },
+      { id: "02", recent: true, category: "国风雅韵", tone: "炽红金韵", toneHex: "#D63228", title: "羊年新春宝船岛", img: "assets/12_spring_festival.jpg", desc: "红金年味大宝船破浪而来，船首福字亭与三羊开泰金像遥相呼应，年夜饭圆桌居中，灯笼烟花点亮湖蓝海面。", colors: ["#0D5C9E", "#D63228", "#F2B233", "#1C7C75"], anchors: ["后排高点：福字楼阁 + 三羊开泰金像", "主动线：红金阶梯与滑道环抱广场", "视觉中心：大红圆桌团圆宴", "迎宾入口：羊年大吉拱门与三花船"] },
+      { id: "03", recent: true, category: "奇幻童话", tone: "冰雪湛蓝", toneHex: "#38BDF8", title: "极地冰雪童话岛", img: "assets/07_polar_ice.jpg", desc: "雪白冰川与七彩琉璃滑梯交相辉映，灯塔、钟楼与水晶生态球分列后排，企鹅与雪人点缀其间。", colors: ["#0B7FDE", "#E0F2FE", "#A78BFA", "#F472B6"], anchors: ["后排高点：极地灯塔 + 彩窗钟楼", "主动线：七彩琉璃冰滑梯贯穿全岛", "视觉中心：冰雪喷泉圆台与水池", "迎宾入口：雪花冰晶拱门与企鹅迎宾"] },
+      { id: "04", recent: true, category: "奇幻童话", tone: "紫金星幻", toneHex: "#7C3AED", title: "星渚天文航天岛", img: "assets/11_star_observatory.jpg", desc: "深紫科技甲板搭配黄金齿轮与发光玻璃滑道，后排黄金天文望远镜塔与火箭发射架并立，星象仪广场居中。", colors: ["#0B7FDE", "#5B21B6", "#FBBF24", "#38BDF8"], anchors: ["后排高点：望远镜塔 + 火箭发射架", "主动线：环岛发光轨道与齿轮通道", "视觉中心：星象罗盘与黄金浑天仪", "迎宾入口：星际巴士站与垂直起降机"] },
+      { id: "05", recent: true, category: "奇幻童话", tone: "紫金星幻", toneHex: "#9353D3", title: "紫金交响乐器岛", img: "assets/09_symphony_music.jpg", desc: "以黑白琴键圆盘为视觉核心，高音谱号喷泉居中，彩虹五线谱高架环绕全岛，小火车与吉他钢琴塔奏响乐章。", colors: ["#0B7FDE", "#9353D3", "#F5B82E", "#FDE047"], anchors: ["后排高点：圆号高塔与管风琴钟楼", "主动线：彩虹五线谱高架 + 铁轨", "视觉中心：黑白钢琴键喷泉广场", "迎宾入口：萨克斯泳池与水上飞机码头"] },
+      { id: "06", recent: false, category: "奇幻童话", tone: "暖橙甜彩", toneHex: "#F97316", title: "南瓜狂欢万圣岛", img: "assets/17_pumpkin_carnival.jpg", desc: "暖橙色主题的欢乐万圣嘉年华，“南瓜狂欢会”门楼迎宾，后排南瓜城堡与摩天轮呼应，蒸汽小火车穿山而过。", colors: ["#0B7FDE", "#F97316", "#84CC16", "#A855F7"], anchors: ["后排高点：南瓜尖顶城堡 + 摩天轮", "主动线：小火车穿山隧道与石阶", "视觉中心：南瓜灯喷泉与摇滚舞台", "迎宾入口：南瓜狂欢会拱门与帆船"] },
+      { id: "07", recent: false, category: "国风雅韵", tone: "青绿生机", toneHex: "#1E9E75", title: "国风山水画卷岛", img: "assets/08_scroll_landscape.jpg", desc: "整座岛屿展开为一幅立体的千里江山长卷，毛笔斜倚卷首，青绿金顶阁楼与飞流瀑布顺着画轴倾泻入海。", colors: ["#0B7FDE", "#1E9E75", "#F4B433", "#E6C79C"], anchors: ["后排高点：金月青绿重檐主阁", "主动线：碧蓝溪瀑沿卷轴汇入大海", "视觉中心：水榭戏台与九曲小桥", "迎宾入口：画卷卷轴与毛笔锚点"] },
+      { id: "08", recent: false, category: "甜品果趣", tone: "暖橙甜彩", toneHex: "#F05438", title: "水果野餐篮岛", img: "assets/02_fruit_basket.jpg", desc: "整座岛屿化身系着红丝带蝴蝶结的编织野餐篮，红白格纹野餐布垂落海面，各式水果屋错落分布在草坪与棋盘格地面。", colors: ["#0B7FDE", "#F05438", "#90C83C", "#F6B95E"], anchors: ["后排高点：草莓屋 + 红蝴蝶结提手", "主动线：红白格纹广场衔接小屋群", "视觉中心：金色梨子工坊与果酱摊", "迎宾入口：菠萝飞屋与雏菊花环"] },
+      { id: "09", recent: false, category: "现代生活", tone: "暖橙甜彩", toneHex: "#FACC15", title: "温馨海景别墅岛", img: "assets/18_cozy_villa.jpg", desc: "独具巧思的等距剖面居家海岛：阳台洗衣房、黄绿客厅餐厅、蓝白浴室、暖粉主卧与明黄厨房一应俱全，充满生活烟火气。", colors: ["#0B7FDE", "#FACC15", "#84CC16", "#38BDF8"], anchors: ["后排高点：阳光洗衣露台与客厅餐厅", "主动线：石阶木桥串联各功能房", "视觉中心：暖粉主卧与明黄厨房", "迎宾入口：木质码头与入户门厅"] },
+      { id: "10", recent: false, category: "甜品果趣", tone: "青绿生机", toneHex: "#A6E22E", title: "青柠苏打气泡岛", img: "assets/01_lime_soda.jpg", desc: "以多层淡紫糖霜蛋糕与暖木饼底为基座，顶部青柠特饮塔与柠檬切片热气球呼应，中庭清凉气泡水池汇集滑梯动线。", colors: ["#0B7FDE", "#A6E22E", "#CFC8FF", "#F7D44C"], anchors: ["后排高点：青柠特饮塔 + 柠檬热气球", "主动线：柠檬黄双滑梯串联三层", "视觉中心：清透苏打气泡水池", "迎宾入口：彩虹遮阳伞与小鸭泳池"] },
+      { id: "11", recent: false, category: "现代生活", tone: "冰雪湛蓝", toneHex: "#2563EB", title: "阳光活力校园岛", img: "assets/10_sunny_campus.jpg", desc: "红砖蓝顶学院楼群搭配标准绿茵足球场、篮球体育馆与天文望远镜台，校车停靠迎宾站台，充满青春气息。", colors: ["#0B7FDE", "#2563EB", "#EF4444", "#84CC16"], anchors: ["后排高点：红砖钟楼与穹顶体育馆", "主动线：校园大道直通中心广场", "视觉中心：学者雕像环岛与足球场", "迎宾入口：蓝色校车与 Bus Station"] },
+      { id: "12", recent: false, category: "国风雅韵", tone: "炽红金韵", toneHex: "#EA580C", title: "福马贺春庭国风岛", img: "assets/19_horse_spring.jpg", desc: "“福马贺春庭”国风双岛格局，青瓦金檐高阁巅立金马雕塑，红枫烟花映衬灯火长廊与水上戏台，恢弘喜庆。", colors: ["#0B7FDE", "#1E7F6B", "#EA580C", "#FBBF24"], anchors: ["后排高点：金马踏顶重檐高阁", "主动线：红毯游廊与石桥贯通两院", "视觉中心：水榭戏台与百戏市集", "迎宾入口：水上灯亭与画舫码头"] },
+      { id: "13", recent: false, category: "奇幻童话", tone: "青绿生机", toneHex: "#84CC16", title: "暖春回大地列车岛", img: "assets/14_spring_train.jpg", desc: "彩虹铁轨环绕整座春山花岛，蒸汽小火车载着“暖春回大地”字牌绕岛巡游，山顶风车与露天桃花影院遥相呼应。", colors: ["#0B7FDE", "#F472B6", "#84CC16", "#FACC15"], anchors: ["后排高点：白色风车塔 + 桃花影院", "主动线：彩虹铁轨贯穿全岛海面", "视觉中心：石砖喷泉与餐车花园", "迎宾入口：红白灯塔码头与渔船"] },
+      { id: "14", recent: false, category: "甜品果趣", tone: "暖橙甜彩", toneHex: "#F472B6", title: "粉红糖霜蛋糕城堡岛", img: "assets/15_candy_castle.jpg", desc: "以草莓粉淋面戚风蛋糕为基座，甜筒尖顶城堡矗立后排，周边环绕奶酪滑道、巧克力熔岩与冰激凌浮冰小岛。", colors: ["#0B7FDE", "#F472B6", "#FDE047", "#78350F"], anchors: ["后排高点：粉红糖果城堡 + 热气球", "主动线：奶酪滑道与糖果拱门", "视觉中心：抹茶草莓池与马卡龙车", "迎宾入口：双层蛋糕亭与小帆船"] },
+      { id: "15", recent: false, category: "奇幻童话", tone: "炽红金韵", toneHex: "#EF4444", title: "奇幻马戏扑克浮岛", img: "assets/16_circus_island.jpg", desc: "由棋盘格与扑克牌堆叠而成的空中云端马戏团，红黄蓝条纹主帐篷、踩球小象、彩虹滑道与小丑摩天轮充满欢腾气氛。", colors: ["#0B7FDE", "#EF4444", "#FBBF24", "#3B82F6"], anchors: ["后排高点：立体贺卡城堡 + 热气球", "主动线：彩虹滑道与扑克牌台阶", "视觉中心：马戏大帐篷与踩球小象", "迎宾入口：小丑摩天轮与划桨小舟"] },
+      { id: "16", recent: false, category: "奇幻童话", tone: "紫金星幻", toneHex: "#8B4FD9", title: "紫蝶云端花园岛", img: "assets/04_butterfly_garden.jpg", desc: "紫金配色的悬浮云端岛屿，彩虹光环笼罩主阁，蝴蝶喷泉与花艺秋千沿云阶而下，底盘以软绵白云承托。", colors: ["#0B7FDE", "#8B4FD9", "#F5D042", "#FF6EC7"], anchors: ["后排高点：金蝶喷泉 + 彩虹紫金屋", "主动线：粉红花阶串联浮空平台", "视觉中心：天蓝花书露台", "迎宾入口：云端花船与紫树花圃"] },
+      { id: "17", recent: false, category: "奇幻童话", tone: "紫金星幻", toneHex: "#6D28D9", title: "奇幻魔法学院岛", img: "assets/06_magic_academy.jpg", desc: "紫灰晶石险峰与魔法帽尖塔构筑立体高差，天马飞车掠过上空，Magic Court 石门迎接魔法学徒。", colors: ["#0B7FDE", "#7C3AED", "#FBBF24", "#4ADE80"], anchors: ["后排高点：传送镜台 + 飞天白马车", "主动线：魔法飞毯与木桥瀑布", "视觉中心：魔法帽主殿与星象阵", "迎宾入口：Magic Court 紫石拱门"] },
+      { id: "18", recent: false, category: "现代生活", tone: "紫金星幻", toneHex: "#6938EF", title: "复古街机电玩岛", img: "assets/05_arcade_game.jpg", desc: "深紫像素六边形电路底盘，中央醒目 START GAME 霓虹门楼，四周集结掌机舞台、赛车跳台与街机矩阵。", colors: ["#0B7FDE", "#6938EF", "#FACC15", "#F43F5E"], anchors: ["后排高点：打鼓舞台与拍立得亭", "主动线：黄色像素轨道串联电玩区", "视觉中心：START GAME 霓虹门楼", "迎宾入口：橙金掌机桌游广场"] },
+      { id: "19", recent: false, category: "现代生活", tone: "暖橙甜彩", toneHex: "#F4A236", title: "鲸尾动物海滩岛", img: "assets/03_whale_beach.jpg", desc: "以巨型鲸鱼尾岩壁作背景高点，串联热带动物园、海滨集市与弧形木栈道码头，停靠亮黄色水上飞机。", colors: ["#0B7FDE", "#F4A236", "#8CC63F", "#93A3B8"], anchors: ["后排高点：鲸尾岩崖与长颈鹿观景台", "主动线：石板小径串联动物与市集", "视觉中心：蓝顶海滨市集餐厅", "迎宾入口：弧形双木码头与水上飞机"] }
+    ];
+
+    const toast = document.getElementById("toast");
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+    function copyHex(hex, e) {
+      if (e) e.stopPropagation();
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(hex).catch(() => {});
+      showToast(`已复制色号 ${hex}`);
+    }
+
+    // 收藏夹 & 登岛探索记录
+    let favorites = new Set(JSON.parse(localStorage.getItem("slowlife_favs") || "[]"));
+    let visited = new Set(JSON.parse(localStorage.getItem("slowlife_visited") || "[]"));
+
+    function updateExploreBadge() {
+      document.getElementById("exploreBadge").textContent = `🧭 已探索 ${visited.size} / ${islands.length}`;
+    }
+    function markVisited(id) {
+      if (!visited.has(id)) {
+        visited.add(id);
+        localStorage.setItem("slowlife_visited", JSON.stringify([...visited]));
+        updateExploreBadge();
+        renderUniformGrid();
+      }
+    }
+    function saveFavorites() {
+      localStorage.setItem("slowlife_favs", JSON.stringify([...favorites]));
+      document.getElementById("favFilterBtn").textContent = `♥ 收藏 (${favorites.size})`;
+    }
+    function toggleFavorite(id, e) {
+      if (e) e.stopPropagation();
+      if (favorites.has(id)) { favorites.delete(id); showToast(`已取消收藏 NO.${id}`); }
+      else { favorites.add(id); showToast(`♥ 已收藏 NO.${id}`); }
+      saveFavorites();
+      renderUniformGrid();
+      updateLbFavBtn();
+    }
+
+    // ================= 四季变换与粒子系统 =================
+    const seasonConfig = {
+      spring: { label: "🌸 春 · 落樱微风", tint: "#f472b6", sea: "#0b8bd8", count: 34 },
+      summer: { label: "☀️ 夏 · 蔚蓝苏打气泡", tint: "#38bdf8", sea: "#0ea5e9", count: 30 },
+      autumn: { label: "🍁 秋 · 暖枫流金", tint: "#f59e0b", sea: "#0d5c9e", count: 32 },
+      winter: { label: "❄️ 冬 · 静谧初雪", tint: "#bae6fd", sea: "#0c4a6e", count: 46 }
+    };
+    let currentSeason = "spring";
+    const sCanvas = document.getElementById("seasonCanvas");
+    const sCtx = sCanvas.getContext("2d");
+    let particles = [];
+
+    function resizeSeasonCanvas() { sCanvas.width = window.innerWidth; sCanvas.height = window.innerHeight; }
+    function createParticle(season, randomY = false) {
+      const w = sCanvas.width, h = sCanvas.height;
+      const base = {
+        x: Math.random() * w,
+        y: randomY ? Math.random() * h : (season === "summer" ? h + 20 : -20),
+        size: season === "winter" ? 2 + Math.random() * 4 : 5 + Math.random() * 7,
+        vx: (Math.random() - 0.5) * 0.9,
+        vy: season === "summer" ? -(0.5 + Math.random() * 1.1) : (0.6 + Math.random() * 1.2),
+        angle: Math.random() * Math.PI * 2,
+        vAngle: (Math.random() - 0.5) * 0.04,
+        alpha: 0.35 + Math.random() * 0.5
+      };
+      if (season === "spring") base.color = Math.random() > 0.35 ? "#fbcfe8" : "#f472b6";
+      if (season === "summer") base.color = Math.random() > 0.4 ? "#7dd3fc" : "#fde047";
+      if (season === "autumn") base.color = Math.random() > 0.5 ? "#f97316" : "#f59e0b";
+      if (season === "winter") base.color = "#e0f2fe";
+      return base;
+    }
+
+    function setSeason(season, notify = false) {
+      currentSeason = season;
+      const cfg = seasonConfig[season];
+      document.documentElement.style.setProperty("--season-tint", cfg.tint);
+      document.documentElement.style.setProperty("--sea-tint", cfg.sea);
+      document.querySelectorAll(".season-btn").forEach(b => b.classList.toggle("active", b.dataset.season === season));
+      particles = Array.from({ length: cfg.count }, () => createParticle(season, true));
+      if (notify) showToast(`已切换四季氛围：${cfg.label}`);
+    }
+
+    function animateSeason() {
+      sCtx.clearRect(0, 0, sCanvas.width, sCanvas.height);
+      const w = sCanvas.width, h = sCanvas.height;
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx + Math.sin(p.angle) * 0.35;
+        p.y += p.vy;
+        p.angle += p.vAngle;
+        if ((currentSeason !== "summer" && p.y > h + 24) || (currentSeason === "summer" && p.y < -24) || p.x < -30 || p.x > w + 30) {
+          particles[i] = createParticle(currentSeason, false);
+          continue;
+        }
+        sCtx.save(); sCtx.translate(p.x, p.y); sCtx.rotate(p.angle); sCtx.globalAlpha = p.alpha;
+        if (currentSeason === "spring") {
+          sCtx.fillStyle = p.color; sCtx.beginPath(); sCtx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2); sCtx.fill();
+        } else if (currentSeason === "summer") {
+          sCtx.strokeStyle = p.color; sCtx.lineWidth = 1.3; sCtx.beginPath(); sCtx.arc(0, 0, p.size * 0.65, 0, Math.PI * 2); sCtx.stroke();
+        } else if (currentSeason === "autumn") {
+          sCtx.fillStyle = p.color; sCtx.beginPath(); sCtx.moveTo(0, -p.size); sCtx.quadraticCurveTo(p.size * 0.9, 0, 0, p.size); sCtx.quadraticCurveTo(-p.size * 0.9, 0, 0, -p.size); sCtx.fill();
+        } else {
+          sCtx.fillStyle = p.color; sCtx.beginPath(); sCtx.arc(0, 0, p.size, 0, Math.PI * 2); sCtx.fill();
+        }
+        sCtx.restore();
+      }
+      requestAnimationFrame(animateSeason);
+    }
+    document.getElementById("seasonBar").addEventListener("click", e => {
+      const btn = e.target.closest(".season-btn");
+      if (btn) setSeason(btn.dataset.season, true);
+    });
+
+    // 海面点击涟漪 + 指针轻盈星尘尾迹
+    document.addEventListener("click", e => {
+      if (e.target.closest("button, input, a, .card, .cf-item, .lightbox, .map-canvas")) return;
+      const r = document.createElement("div");
+      r.className = "click-ripple";
+      r.style.left = `${e.clientX}px`; r.style.top = `${e.clientY}px`;
+      document.body.appendChild(r);
+      setTimeout(() => r.remove(), 920);
+    });
+
+    let lastSpark = 0;
+    document.addEventListener("mousemove", e => {
+      const now = Date.now();
+      if (now - lastSpark < 75 || document.getElementById("lightbox").classList.contains("open")) return;
+      lastSpark = now;
+      const sp = document.createElement("div");
+      sp.className = "cursor-spark";
+      sp.style.left = `${e.clientX + (Math.random() - 0.5) * 10}px`;
+      sp.style.top = `${e.clientY + (Math.random() - 0.5) * 10}px`;
+      document.body.appendChild(sp);
+      setTimeout(() => sp.remove(), 660);
+    });
+
+    // ================= 1. 顶部 3D 悬浮巡礼（仅鼠标放在图画上才暂停 + 左右范围收紧聚焦） =================
+    let cfIdx = 0, cfPaused = false, cfImageHover = false, cfElapsed = 0, lastWheelTime = 0;
+    const CF_INTERVAL = 4500;
+    const coverflow = document.getElementById("coverflow");
+    const dotRuler = document.getElementById("dotRuler");
+    const progressFill = document.getElementById("progressFill");
+    const cfPauseBtn = document.getElementById("cfPause");
+
+    function renderCoverflow() {
+      const floor = coverflow.querySelector(".stage-floor-glow");
+      coverflow.innerHTML = "";
+      if (floor) coverflow.appendChild(floor);
+
+      islands.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "cf-item";
+        div.dataset.idx = idx;
+        div.innerHTML = `<img src="${item.img}" alt="${item.title}" /><span class="cf-badge">NO.${item.id}${item.recent ? " · NEW" : ""}</span>`;
+        // 仅当鼠标放到具体图画卡片上时暂停自动切换计时
+        div.addEventListener("mouseenter", () => { cfImageHover = true; });
+        div.addEventListener("mouseleave", () => { cfImageHover = false; });
+        div.addEventListener("click", () => {
+          if (idx === cfIdx) openLightbox(idx);
+          else goCoverflow(idx);
+        });
+        coverflow.appendChild(div);
+      });
+
+      dotRuler.innerHTML = islands.map((item, idx) => `
+        <button class="dot-pip" data-idx="${idx}" title="NO.${item.id} ${item.title}" type="button"></button>
+      `).join("");
+      dotRuler.querySelectorAll(".dot-pip").forEach(pip => {
+        pip.addEventListener("click", () => goCoverflow(Number(pip.dataset.idx)));
+      });
+      updateCoverflow();
+    }
+
+    function goCoverflow(idx) {
+      cfIdx = (idx + islands.length) % islands.length;
+      cfElapsed = 0;
+      progressFill.style.width = "0%";
+      updateCoverflow();
+    }
+
+    function updateCoverflow() {
+      const items = coverflow.querySelectorAll(".cf-item");
+      // 图片全幅展示范围不变（居中 + 左右各 3 张完整立体排布）
+      const spacing = window.innerWidth < 1180 ? 250 : 325;
+      items.forEach((el, i) => {
+        let offset = i - cfIdx;
+        if (offset > islands.length / 2) offset -= islands.length;
+        if (offset < -islands.length / 2) offset += islands.length;
+
+        const abs = Math.abs(offset);
+        el.classList.toggle("is-center", offset === 0);
+
+        if (abs > 3) {
+          el.style.opacity = "0";
+          el.style.pointerEvents = "none";
+          el.style.transform = `translateX(${offset * 220}px) scale(0.5)`;
+          return;
+        }
+        el.style.pointerEvents = "auto";
+        const translateX = offset * spacing;
+        const translateZ = -abs * 170;
+        const rotateY = offset === 0 ? 0 : offset > 0 ? -28 : 28;
+        const scale = offset === 0 ? 1.05 : Math.max(0.62, 1 - abs * 0.17);
+        el.style.zIndex = 20 - abs;
+        el.style.opacity = offset === 0 ? "1" : String(Math.max(0.36, 1 - abs * 0.27));
+        el.style.filter = offset === 0 ? "none" : "brightness(0.6)";
+        el.style.transform = `translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`;
+      });
+
+      dotRuler.querySelectorAll(".dot-pip").forEach((pip, i) => pip.classList.toggle("active", i === cfIdx));
+
+      const cur = islands[cfIdx];
+      document.documentElement.style.setProperty("--aura-color", cur.toneHex);
+      document.getElementById("stageBadge").textContent = `3D 悬浮巡礼 · NO.${cur.id} / ${islands.length}`;
+      document.getElementById("cfTitle").textContent = cur.title;
+      document.getElementById("cfMeta").textContent = `${cur.category} · ${cur.tone}`;
+      document.getElementById("cfDesc").textContent = cur.desc;
+    }
+
+    // 仅在居中收窄的左右范围（距中心 ±250px 内）才响应滚轮与拖拽切换，不影响两侧图片展示
+    function isInSwipeRange(clientX) {
+      const rect = coverflow.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const halfRange = Math.min(250, rect.width * 0.28);
+      return Math.abs(clientX - centerX) <= halfRange;
+    }
+
+    coverflow.addEventListener("wheel", e => {
+      if (!isInSwipeRange(e.clientX)) return;
+      e.preventDefault();
+      const now = Date.now();
+      if (now - lastWheelTime < 220) return;
+      lastWheelTime = now;
+      if (e.deltaY > 0 || e.deltaX > 0) goCoverflow(cfIdx + 1);
+      else goCoverflow(cfIdx - 1);
+    }, { passive: false });
+
+    let swipeStartX = 0, isSwiping = false;
+    coverflow.addEventListener("mousedown", e => {
+      if (!isInSwipeRange(e.clientX)) return;
+      isSwiping = true;
+      swipeStartX = e.clientX;
+    });
+    window.addEventListener("mouseup", e => {
+      if (!isSwiping) return;
+      isSwiping = false;
+      const dx = e.clientX - swipeStartX;
+      if (dx > 38) goCoverflow(cfIdx - 1);
+      else if (dx < -38) goCoverflow(cfIdx + 1);
+    });
+
+    document.getElementById("cfPrev").addEventListener("click", () => goCoverflow(cfIdx - 1));
+    document.getElementById("cfNext").addEventListener("click", () => goCoverflow(cfIdx + 1));
+    document.getElementById("cfInspect").addEventListener("click", () => openLightbox(cfIdx));
+    cfPauseBtn.addEventListener("click", () => {
+      cfPaused = !cfPaused;
+      cfPauseBtn.textContent = cfPaused ? "▶" : "❚❚";
+    });
+
+    setInterval(() => {
+      // 仅在手动暂停、鼠标悬停于图画上、或不在首页时才停止倒计时
+      if (cfPaused || cfImageHover || document.getElementById("tab-gallery").style.display === "none") return;
+      cfElapsed += 100;
+      progressFill.style.width = `${Math.min(100, (cfElapsed / CF_INTERVAL) * 100)}%`;
+      if (cfElapsed >= CF_INTERVAL) goCoverflow(cfIdx + 1);
+    }, 100);
+
+    // ================= 2. 规整画廊 =================
+    let activeFilter = "all", searchKeyword = "";
+    const uniformGrid = document.getElementById("uniformGrid");
+
+    function renderUniformGrid() {
+      let list = islands;
+      if (activeFilter === "fav") list = list.filter(i => favorites.has(i.id));
+      else if (activeFilter !== "all") list = list.filter(i => i.category === activeFilter);
+
+      if (searchKeyword) {
+        const kw = searchKeyword.toLowerCase();
+        list = list.filter(i =>
+          i.title.toLowerCase().includes(kw) ||
+          i.desc.toLowerCase().includes(kw) ||
+          i.category.toLowerCase().includes(kw) ||
+          i.anchors.some(a => a.toLowerCase().includes(kw))
+        );
+      }
+
+      if (!list.length) {
+        uniformGrid.innerHTML = `<div class="empty-state">没有找到匹配的海岛作品，换个关键词或点亮几座收藏试试吧 ✦</div>`;
+        return;
+      }
+
+      uniformGrid.innerHTML = list.map(item => {
+        const faved = favorites.has(item.id);
+        const isVisited = visited.has(item.id);
+        return `
+          <article class="card" data-id="${item.id}" style="--card-accent:${item.toneHex}">
+            <div class="card-glare"></div>
+            <div class="card-img-wrap">
+              <img src="${item.img}" alt="${item.title}" loading="lazy" />
+              ${item.recent ? `<span class="new-ribbon">NO.${item.id} · NEW</span>` : ""}
+              ${isVisited ? `<span class="visited-dot">✓ 已登岛</span>` : ""}
+              <button class="fav-btn ${faved ? "faved" : ""}" data-fav="${item.id}" title="${faved ? "取消收藏" : "收藏此岛"}" type="button">${faved ? "♥" : "♡"}</button>
+            </div>
+            <div class="card-body">
+              <div class="card-top">
+                <div class="card-title-row">
+                  <span class="card-num">NO.${item.id}</span>
+                  <h3 class="card-title">${item.title}</h3>
+                </div>
+                <span class="card-cat">${item.category}</span>
+              </div>
+              <p class="card-desc">${item.desc}</p>
+              <div class="card-foot">
+                <div class="swatches">
+                  ${item.colors.map(c => `<button class="swatch" style="background:${c}" data-color="${c}" title="复制 ${c}" type="button"></button>`).join("")}
+                </div>
+                <span class="card-action">放大看细节 →</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      uniformGrid.querySelectorAll(".card").forEach(card => {
+        const glare = card.querySelector(".card-glare");
+        card.addEventListener("click", () => openLightbox(islands.findIndex(x => x.id === card.dataset.id)));
+        card.addEventListener("mousemove", e => {
+          const rect = card.getBoundingClientRect();
+          const px = (e.clientX - rect.left) / rect.width;
+          const py = (e.clientY - rect.top) / rect.height;
+          card.style.transform = `perspective(900px) rotateX(${(0.5 - py) * 9}deg) rotateY(${(px - 0.5) * 9}deg) translateY(-5px)`;
+          glare.style.opacity = "1";
+          glare.style.background = `radial-gradient(circle at ${px * 100}% ${py * 100}%, rgba(255,255,255,0.16), transparent 58%)`;
+        });
+        card.addEventListener("mouseleave", () => {
+          card.style.transform = "";
+          glare.style.opacity = "0";
+        });
+      });
+
+      uniformGrid.querySelectorAll(".swatch").forEach(sw => sw.addEventListener("click", e => copyHex(sw.dataset.color, e)));
+      uniformGrid.querySelectorAll(".fav-btn").forEach(btn => btn.addEventListener("click", e => toggleFavorite(btn.dataset.fav, e)));
+    }
+
+    document.getElementById("filterGroup").addEventListener("click", e => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      document.querySelectorAll("#filterGroup .filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeFilter = btn.dataset.filter;
+      renderUniformGrid();
+    });
+    document.getElementById("searchInput").addEventListener("input", e => { searchKeyword = e.target.value.trim(); renderUniformGrid(); });
+    document.getElementById("surpriseBtn").addEventListener("click", () => {
+      const pick = Math.floor(Math.random() * islands.length);
+      goCoverflow(pick);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast(`✦ 随机邂逅：NO.${islands[pick].id} ${islands[pick].title}`);
+    });
+
+    // ================= 3. 超大群岛星图 + 可交互红帆小船 =================
+    const mapCoords = [
+      [10, 18], [22, 30], [13, 56], [26, 75], [36, 17],
+      [45, 44], [38, 66], [56, 20], [56, 75], [67, 39],
+      [73, 16], [79, 59], [89, 25], [90, 74], [46, 86],
+      [16, 84], [66, 86], [85, 43], [29, 46]
+    ];
+
+    let routeByTone = false;
+    let boatX = mapCoords[0][0], boatY = mapCoords[0][1];
+    let targetX = boatX, targetY = boatY;
+    let boatFacing = 1;
+    let dockedIdx = 0;
+    let touchingIdx = 0;
+    const litIslands = new Set([0]); // 仅被小船触碰过的海岛才会点亮
+    let autoSailing = false;
+    let autoSailStep = 0;
+    let lastWakeTime = 0;
+    const keysPressed = {};
+
+    const mapCanvas = document.getElementById("mapCanvas");
+    const mapSvg = document.getElementById("mapSvg");
+    const sailBoat = document.getElementById("sailBoat");
+
+    function buildCurvePath(x1, y1, x2, y2, idx) {
+      const px1 = x1 * 10, py1 = y1 * 6, px2 = x2 * 10, py2 = y2 * 6;
+      const mx = (px1 + px2) / 2, my = (py1 + py2) / 2;
+      const dx = px2 - px1, dy = py2 - py1;
+      const len = Math.hypot(dx, dy) || 1;
+      const bend = Math.min(85, len * 0.28) * (idx % 2 === 0 ? 1 : -1);
+      const cx = mx + (-dy / len) * bend;
+      const cy = my + (dx / len) * bend;
+      return `M ${px1.toFixed(1)} ${py1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${px2.toFixed(1)} ${py2.toFixed(1)}`;
+    }
+
+    function drawMapRoutes() {
+      let paths = "";
+      if (!routeByTone) {
+        for (let i = 0; i < islands.length - 1; i++) {
+          const [x1, y1] = mapCoords[i], [x2, y2] = mapCoords[i + 1];
+          const d = buildCurvePath(x1, y1, x2, y2, i);
+          paths += `<path class="map-route-line" d="${d}" fill="none" stroke="rgba(216,180,114,0.34)" stroke-width="1.8" stroke-linecap="round" />`;
+        }
+      } else {
+        const byTone = {};
+        islands.forEach((item, idx) => {
+          if (!byTone[item.tone]) byTone[item.tone] = [];
+          byTone[item.tone].push({ idx, color: item.toneHex });
+        });
+        Object.values(byTone).forEach(arr => {
+          for (let i = 0; i < arr.length - 1; i++) {
+            const [x1, y1] = mapCoords[arr[i].idx], [x2, y2] = mapCoords[arr[i + 1].idx];
+            const d = buildCurvePath(x1, y1, x2, y2, i);
+            paths += `<path class="map-route-line" d="${d}" fill="none" stroke="${arr[i].color}" stroke-opacity="0.52" stroke-width="2" stroke-linecap="round" />`;
+          }
+        });
+      }
+      mapSvg.innerHTML = paths;
+    }
+
+    function syncMapNodeStates() {
+      mapCanvas.querySelectorAll(".map-node").forEach((n, i) => {
+        n.classList.toggle("lit", litIslands.has(i));
+        n.classList.toggle("touching", i === touchingIdx);
+      });
+    }
+
+    function updateMapPreview(idx, statusText = "⛵ 当前停靠") {
+      dockedIdx = idx;
+      const item = islands[idx];
+      document.getElementById("mapPreviewStatus").textContent = statusText;
+      document.getElementById("mapPreviewImg").src = item.img;
+      document.getElementById("mapPreviewTitle").textContent = `NO.${item.id} ${item.title}`;
+      document.getElementById("mapPreviewDesc").textContent = item.desc;
+    }
+
+    function sailToIsland(idx) {
+      const [tx, ty] = mapCoords[idx];
+      targetX = tx;
+      targetY = ty;
+      updateMapPreview(idx, "⛵ 正在扬帆前往...");
+      showToast(`⛵ 小船正驶向 NO.${islands[idx].id} ${islands[idx].title}`);
+    }
+
+    function renderWorldMap() {
+      drawMapRoutes();
+      mapCanvas.querySelectorAll(".map-node").forEach(n => n.remove());
+      islands.forEach((item, idx) => {
+        const [x, y] = mapCoords[idx];
+        const node = document.createElement("div");
+        node.className = "map-node";
+        node.style.left = `${x}%`; node.style.top = `${y}%`;
+        node.style.setProperty("--node-color", item.toneHex);
+        node.innerHTML = `<div class="map-thumb"><img src="${item.img}" alt="${item.title}" loading="lazy" /></div><span class="map-label">NO.${item.id} ${item.title}</span>`;
+        node.addEventListener("click", e => {
+          e.stopPropagation();
+          autoSailing = false;
+          document.getElementById("autoSailBtn").classList.remove("active");
+          sailToIsland(idx);
+        });
+        node.addEventListener("dblclick", e => {
+          e.stopPropagation();
+          openLightbox(idx);
+        });
+        mapCanvas.appendChild(node);
+      });
+      updateMapPreview(0, "⛵ 已触碰点亮");
+      syncMapNodeStates();
+    }
+
+    // 点击海面任意位置开船过去
+    mapCanvas.addEventListener("click", e => {
+      if (e.target.closest(".map-preview-card") || e.target.closest(".map-node")) return;
+      autoSailing = false;
+      document.getElementById("autoSailBtn").classList.remove("active");
+      const rect = mapCanvas.getBoundingClientRect();
+      targetX = Math.max(4, Math.min(96, ((e.clientX - rect.left) / rect.width) * 100));
+      targetY = Math.max(6, Math.min(94, ((e.clientY - rect.top) / rect.height) * 100));
+      document.getElementById("mapPreviewStatus").textContent = "⛵ 自由巡航中";
+    });
+
+    function spawnBoatWake(xPct, yPct) {
+      const w = document.createElement("div");
+      w.className = "boat-wake";
+      w.style.left = `${xPct}%`;
+      w.style.top = `${yPct}%`;
+      mapCanvas.appendChild(w);
+      setTimeout(() => w.remove(), 1100);
+    }
+
+    function boatLoop() {
+      const mapActive = document.getElementById("tab-map").classList.contains("active");
+      if (mapActive) {
+        // 键盘自由开船
+        let manual = false;
+        const step = 0.42;
+        if (keysPressed["ArrowUp"] || keysPressed["w"] || keysPressed["W"]) { targetY = Math.max(5, boatY - step * 3); manual = true; }
+        if (keysPressed["ArrowDown"] || keysPressed["s"] || keysPressed["S"]) { targetY = Math.min(95, boatY + step * 3); manual = true; }
+        if (keysPressed["ArrowLeft"] || keysPressed["a"] || keysPressed["A"]) { targetX = Math.max(4, boatX - step * 3); manual = true; }
+        if (keysPressed["ArrowRight"] || keysPressed["d"] || keysPressed["D"]) { targetX = Math.min(96, boatX + step * 3); manual = true; }
+        if (manual) { autoSailing = false; document.getElementById("autoSailBtn").classList.remove("active"); }
+
+        const dx = targetX - boatX;
+        const dy = targetY - boatY;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist > 0.25) {
+          const speed = Math.min(0.62, dist * 0.08 + 0.14);
+          boatX += (dx / dist) * speed;
+          boatY += (dy / dist) * speed;
+          if (Math.abs(dx) > 0.08) boatFacing = dx >= 0 ? 1 : -1;
+
+          const now = Date.now();
+          if (now - lastWakeTime > 180) {
+            lastWakeTime = now;
+            spawnBoatWake(boatX, boatY + 2.2);
+          }
+        } else if (autoSailing) {
+          autoSailStep = (autoSailStep + 1) % islands.length;
+          const [nx, ny] = mapCoords[autoSailStep];
+          targetX = nx; targetY = ny;
+          updateMapPreview(autoSailStep, "⛵ 自动巡航环游中");
+        }
+
+        // 实时检测小船是否触碰到某座海岛（触碰才点亮并大幅放大）
+        let nearestIdx = -1;
+        let nearestDist = 999;
+        for (let i = 0; i < mapCoords.length; i++) {
+          const [ix, iy] = mapCoords[i];
+          const d = Math.hypot(boatX - ix, boatY - iy);
+          if (d < 6.2 && d < nearestDist) {
+            nearestDist = d;
+            nearestIdx = i;
+          }
+        }
+        if (nearestIdx !== touchingIdx) {
+          touchingIdx = nearestIdx;
+          if (nearestIdx !== -1) {
+            const firstLight = !litIslands.has(nearestIdx);
+            litIslands.add(nearestIdx);
+            updateMapPreview(nearestIdx, firstLight ? "✨ 首次点亮新岛！" : "⛵ 已触碰停靠");
+            if (firstLight) showToast(`✨ 点亮海岛：NO.${islands[nearestIdx].id} ${islands[nearestIdx].title}`);
+          }
+          syncMapNodeStates();
+        }
+
+        sailBoat.style.left = `${boatX}%`;
+        sailBoat.style.top = `${boatY}%`;
+        sailBoat.style.transform = `translate(-50%, -50%) scaleX(${boatFacing})`;
+        document.getElementById("mapBoatCoord").textContent = `坐标 ${Math.round(boatX)}°E · ${Math.round(boatY)}°N`;
+      }
+      requestAnimationFrame(boatLoop);
+    }
+
+    document.getElementById("autoSailBtn").addEventListener("click", e => {
+      autoSailing = !autoSailing;
+      e.target.classList.toggle("active", autoSailing);
+      if (autoSailing) {
+        autoSailStep = dockedIdx;
+        showToast("⛵ 小船已开启自动环游 19 座群岛");
+      } else {
+        showToast("已暂停自动巡航");
+      }
+    });
+    document.getElementById("randomSailBtn").addEventListener("click", () => {
+      autoSailing = false;
+      document.getElementById("autoSailBtn").classList.remove("active");
+      sailToIsland(Math.floor(Math.random() * islands.length));
+    });
+    document.getElementById("toggleRouteBtn").addEventListener("click", e => {
+      routeByTone = !routeByTone;
+      e.target.textContent = routeByTone ? "航线：按色系" : "航线：按序号";
+      drawMapRoutes();
+    });
+    document.getElementById("mapBoardBtn").addEventListener("click", () => openLightbox(dockedIdx));
+    document.getElementById("mapPreviewImg").addEventListener("click", () => openLightbox(dockedIdx));
+
+    // ================= 4. 色温光谱墙 =================
+    function renderSpectrum() {
+      const groups = [
+        { name: "炽红金韵 · 喜庆暖光", color: "#D63228" },
+        { name: "紫金星幻 · 梦幻流光", color: "#8B4FD9" },
+        { name: "冰雪湛蓝 · 清透冷调", color: "#38BDF8" },
+        { name: "青绿生机 · 自然清雅", color: "#22C55E" },
+        { name: "暖橙甜彩 · 明快生活", color: "#F97316" }
+      ];
+      document.getElementById("tab-spectrum").innerHTML = groups.map(g => {
+        const list = islands.filter(i => i.tone === g.name.split(" · ")[0]);
+        return `
+          <div class="spectrum-band">
+            <div class="spectrum-band-head">
+              <div class="spectrum-tag"><span class="spectrum-dot" style="background:${g.color};box-shadow:0 0 14px ${g.color}"></span><span>${g.name}</span></div>
+              <span style="font-family:var(--mono);font-size:12px;color:var(--text-dim);">${list.length} ISLANDS</span>
+            </div>
+            <div class="spectrum-row">
+              ${list.map(item => `
+                <div class="mini-tile" onclick="openLightbox(${islands.indexOf(item)})">
+                  <img src="${item.img}" alt="${item.title}" loading="lazy" />
+                  <div class="mini-tile-cap"><span>${item.title}</span><span style="font-family:var(--mono);color:var(--gold);">NO.${item.id}</span></div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // ================= 5. 导航 & 灯箱 =================
+    function switchTab(name) {
+      document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+      document.getElementById("tab-gallery").style.display = name === "gallery" ? "block" : "none";
+      document.getElementById("tab-map").classList.toggle("active", name === "map");
+      document.getElementById("tab-spectrum").classList.toggle("active", name === "spectrum");
+    }
+    document.querySelectorAll(".nav-tab").forEach(tab => tab.addEventListener("click", () => switchTab(tab.dataset.tab)));
+
+    const lightbox = document.getElementById("lightbox");
+    const lbStage = document.getElementById("lbStage");
+    const lbImg = document.getElementById("lbImg");
+    const lbZoomReadout = document.getElementById("lbZoomReadout");
+    const lbFavBtn = document.getElementById("lbFavBtn");
+    let lbIdx = 0, zoom = 1, panX = 0, panY = 0, dragging = false, dx = 0, dy = 0;
+
+    function updateLbFavBtn() {
+      const cur = islands[lbIdx];
+      if (!cur) return;
+      const faved = favorites.has(cur.id);
+      lbFavBtn.textContent = faved ? "♥ 已收藏" : "♡ 收藏此岛";
+      lbFavBtn.style.color = faved ? "#f43f5e" : "";
+    }
+    function applyZoom() {
+      lbImg.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+      lbZoomReadout.textContent = `${Math.round(zoom * 100)}%`;
+    }
+    function openLightbox(idx) {
+      lbIdx = (idx + islands.length) % islands.length;
+      const item = islands[lbIdx];
+      markVisited(item.id);
+      lbImg.src = item.img;
+      document.getElementById("lbNum").textContent = `NO.${item.id} · ${item.category}`;
+      document.getElementById("lbTitle").textContent = item.title;
+      document.getElementById("lbDesc").textContent = item.desc;
+      document.getElementById("lbColors").innerHTML = item.colors.map(c => `
+        <button onclick="copyHex('${c}')" style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#f5f2eb;font-family:var(--mono);font-size:12px;cursor:pointer;" type="button">
+          <span style="width:16px;height:16px;border-radius:4px;background:${c};border:1px solid rgba(255,255,255,0.3);"></span>${c}
+        </button>
+      `).join("");
+      document.getElementById("lbAnchors").innerHTML = item.anchors.map(a => `<li>• ${a}</li>`).join("");
+      updateLbFavBtn();
+      zoom = 1; panX = 0; panY = 0; applyZoom();
+      lightbox.classList.add("open");
+    }
+
+    lbFavBtn.addEventListener("click", () => toggleFavorite(islands[lbIdx].id));
+    document.getElementById("toggleSidebarBtn").addEventListener("click", e => {
+      const pure = lightbox.classList.toggle("pure");
+      e.target.textContent = pure ? "展开设定栏" : "隐藏设定栏";
+    });
+    document.getElementById("lbClose").addEventListener("click", () => lightbox.classList.remove("open"));
+    document.getElementById("lbPrev").addEventListener("click", () => openLightbox(lbIdx - 1));
+    document.getElementById("lbNext").addEventListener("click", () => openLightbox(lbIdx + 1));
+    document.getElementById("lbZoomIn").addEventListener("click", () => { zoom = Math.min(5, +(zoom + 0.35).toFixed(2)); applyZoom(); });
+    document.getElementById("lbZoomOut").addEventListener("click", () => { zoom = Math.max(0.6, +(zoom - 0.35).toFixed(2)); applyZoom(); });
+    document.getElementById("lbReset").addEventListener("click", () => { zoom = 1; panX = 0; panY = 0; applyZoom(); });
+
+    lbStage.addEventListener("wheel", e => {
+      e.preventDefault();
+      zoom = Math.min(5, Math.max(0.6, +(zoom + (e.deltaY < 0 ? 0.18 : -0.18)).toFixed(2)));
+      applyZoom();
+    }, { passive: false });
+    lbStage.addEventListener("mousedown", e => {
+      if (e.target.closest(".lb-toolbar") || e.target.closest(".lb-top")) return;
+      dragging = true; dx = e.clientX - panX; dy = e.clientY - panY; lbStage.classList.add("dragging");
+    });
+    window.addEventListener("mousemove", e => { if (dragging) { panX = e.clientX - dx; panY = e.clientY - dy; applyZoom(); } });
+    window.addEventListener("mouseup", () => { dragging = false; lbStage.classList.remove("dragging"); });
+
+    window.addEventListener("keydown", e => {
+      keysPressed[e.key] = true;
+      if (lightbox.classList.contains("open")) {
+        if (e.key === "Escape") lightbox.classList.remove("open");
+        if (e.key === "ArrowLeft") openLightbox(lbIdx - 1);
+        if (e.key === "ArrowRight") openLightbox(lbIdx + 1);
+      }
+    });
+    window.addEventListener("keyup", e => { keysPressed[e.key] = false; });
+    window.addEventListener("resize", () => { resizeSeasonCanvas(); updateCoverflow(); });
+
+    resizeSeasonCanvas();
+    setSeason("spring");
+    animateSeason();
+    saveFavorites();
+    updateExploreBadge();
+    renderCoverflow();
+    renderUniformGrid();
+    renderWorldMap();
+    renderSpectrum();
+    boatLoop();
+  </script>
+</body>
+</html>
