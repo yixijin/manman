@@ -640,19 +640,34 @@
       .fav-btn { top: 7px; right: 7px; width: 26px; height: 26px; font-size: 12px; }
       .side-ocean { display: none; }
 
-      /* 群岛星图手机端适配：缩小浮岛节点，预览卡移到底部不遮挡地图 */
+      /* 群岛星图手机端适配：专属竖版长图 + 防遮挡小徽章 + 预览卡置顶不遮挡视线 */
       .map-toolbar { padding: 12px 14px; }
-      .map-canvas { height: 460px; border-radius: 18px; }
-      .map-thumb { width: 44px; height: 44px; border-width: 1.5px; }
-      .map-label { font-size: 9.5px; padding: 2px 6px; }
+      .map-view { gap: 10px; }
+      .map-canvas { height: 640px; border-radius: 18px; order: 3; }
+      .map-toolbar { order: 1; }
+      .map-thumb { width: 42px; height: 42px; border-width: 1.5px; }
+      .map-label { display: none; }
+      .map-node.touching .map-label {
+        display: block;
+        font-size: 10px;
+        padding: 2px 7px;
+        border-color: var(--gold);
+      }
+      .map-node.touching { transform: translate(-50%, -50%) scale(1.42); }
       .sail-boat { width: 42px; height: 42px; }
       .sail-boat svg { width: 42px; height: 42px; }
-      .compass-rose { width: 56px; height: 56px; left: 12px; bottom: 12px; }
+      .compass-rose { width: 52px; height: 52px; left: 10px; bottom: 10px; }
       .map-preview-card {
         position: static;
         width: 100%;
-        margin-top: 12px;
+        margin-top: 0;
+        padding: 10px 12px;
+        gap: 8px;
+        order: 2;
       }
+      .map-preview-card img { width: 60px; height: 60px; }
+      .map-preview-card h4 { font-size: 15px; }
+      .map-preview-card p { -webkit-line-clamp: 1; }
 
       /* 灯箱手机端适配 */
       .lightbox { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
@@ -1340,13 +1355,24 @@
       showToast(`✦ 随机邂逅：NO.${islands[pick].id} ${islands[pick].title}`);
     });
 
-    // ================= 3. 超大群岛星图 + 可交互红帆小船 =================
-    const mapCoords = [
+    // ================= 3. 超大群岛星图 + 可交互红帆小船（桌面横版 / 手机竖版双坐标 + 沿曲线航行） =================
+    const desktopCoords = [
       [10, 18], [22, 30], [13, 56], [26, 75], [36, 17],
       [45, 44], [38, 66], [56, 20], [56, 75], [67, 39],
       [73, 16], [79, 59], [89, 25], [90, 74], [46, 86],
       [16, 84], [66, 86], [85, 43], [29, 46]
     ];
+
+    // 手机竖屏专属 S 形疏朗分布，互不重叠遮挡
+    const mobileCoords = [
+      [20, 8],  [56, 11], [82, 16], [42, 20], [16, 26],
+      [62, 30], [84, 36], [36, 40], [18, 47], [54, 51],
+      [82, 57], [40, 62], [18, 68], [62, 72], [84, 78],
+      [44, 83], [18, 89], [56, 92], [82, 92]
+    ];
+
+    let isMobileMap = window.innerWidth <= 720;
+    let mapCoords = isMobileMap ? mobileCoords : desktopCoords;
 
     let routeByTone = false;
     let boatX = mapCoords[0][0], boatY = mapCoords[0][1];
@@ -1354,34 +1380,52 @@
     let boatFacing = 1;
     let dockedIdx = 0;
     let touchingIdx = 0;
-    const litIslands = new Set([0]); // 仅被小船触碰过的海岛才会点亮
+    const litIslands = new Set([0]);
     let autoSailing = false;
     let autoSailStep = 0;
     let lastWakeTime = 0;
     const keysPressed = {};
 
+    // 曲线航行状态（沿二次贝塞尔曲线平滑移动）
+    let curveMove = null; // { p0:[x,y], c:[cx,cy], p1:[x,y], t:0, speed:0.018, destIdx }
+
     const mapCanvas = document.getElementById("mapCanvas");
     const mapSvg = document.getElementById("mapSvg");
     const sailBoat = document.getElementById("sailBoat");
 
-    function buildCurvePath(x1, y1, x2, y2, idx) {
-      const px1 = x1 * 10, py1 = y1 * 6, px2 = x2 * 10, py2 = y2 * 6;
+    function getCurveControl(x1, y1, x2, y2, idx) {
+      const vw = isMobileMap ? 600 : 1000;
+      const vh = isMobileMap ? 900 : 600;
+      const px1 = (x1 / 100) * vw, py1 = (y1 / 100) * vh;
+      const px2 = (x2 / 100) * vw, py2 = (y2 / 100) * vh;
       const mx = (px1 + px2) / 2, my = (py1 + py2) / 2;
       const dx = px2 - px1, dy = py2 - py1;
       const len = Math.hypot(dx, dy) || 1;
-      const bend = Math.min(85, len * 0.28) * (idx % 2 === 0 ? 1 : -1);
+      const bend = Math.min(80, len * 0.28) * (idx % 2 === 0 ? 1 : -1);
       const cx = mx + (-dy / len) * bend;
       const cy = my + (dx / len) * bend;
+      return {
+        px1, py1, px2, py2, cx, cy,
+        cxPct: (cx / vw) * 100,
+        cyPct: (cy / vh) * 100
+      };
+    }
+
+    function buildCurvePath(x1, y1, x2, y2, idx) {
+      const { px1, py1, cx, cy, px2, py2 } = getCurveControl(x1, y1, x2, y2, idx);
       return `M ${px1.toFixed(1)} ${py1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${px2.toFixed(1)} ${py2.toFixed(1)}`;
     }
 
     function drawMapRoutes() {
+      const vw = isMobileMap ? 600 : 1000;
+      const vh = isMobileMap ? 900 : 600;
+      mapSvg.setAttribute("viewBox", `0 0 ${vw} ${vh}`);
       let paths = "";
       if (!routeByTone) {
         for (let i = 0; i < islands.length - 1; i++) {
           const [x1, y1] = mapCoords[i], [x2, y2] = mapCoords[i + 1];
           const d = buildCurvePath(x1, y1, x2, y2, i);
-          paths += `<path class="map-route-line" d="${d}" fill="none" stroke="rgba(216,180,114,0.34)" stroke-width="1.8" stroke-linecap="round" />`;
+          paths += `<path class="map-route-line" d="${d}" fill="none" stroke="rgba(216,180,114,0.36)" stroke-width="1.8" stroke-linecap="round" />`;
         }
       } else {
         const byTone = {};
@@ -1393,7 +1437,7 @@
           for (let i = 0; i < arr.length - 1; i++) {
             const [x1, y1] = mapCoords[arr[i].idx], [x2, y2] = mapCoords[arr[i + 1].idx];
             const d = buildCurvePath(x1, y1, x2, y2, i);
-            paths += `<path class="map-route-line" d="${d}" fill="none" stroke="${arr[i].color}" stroke-opacity="0.52" stroke-width="2" stroke-linecap="round" />`;
+            paths += `<path class="map-route-line" d="${d}" fill="none" stroke="${arr[i].color}" stroke-opacity="0.54" stroke-width="2" stroke-linecap="round" />`;
           }
         });
       }
@@ -1418,13 +1462,25 @@
 
     function sailToIsland(idx) {
       const [tx, ty] = mapCoords[idx];
+      const { cxPct, cyPct } = getCurveControl(boatX, boatY, tx, ty, idx);
+      const dist = Math.hypot(tx - boatX, ty - boatY);
+      curveMove = {
+        p0: [boatX, boatY],
+        c: [cxPct, cyPct],
+        p1: [tx, ty],
+        t: 0,
+        step: Math.max(0.015, Math.min(0.04, 0.7 / (dist + 6))),
+        destIdx: idx
+      };
       targetX = tx;
       targetY = ty;
-      updateMapPreview(idx, "⛵ 正在扬帆前往...");
+      updateMapPreview(idx, "⛵ 沿航线航行中...");
       showToast(`⛵ 小船正驶向 NO.${islands[idx].id} ${islands[idx].title}`);
     }
 
     function renderWorldMap() {
+      isMobileMap = window.innerWidth <= 720;
+      mapCoords = isMobileMap ? mobileCoords : desktopCoords;
       drawMapRoutes();
       mapCanvas.querySelectorAll(".map-node").forEach(n => n.remove());
       islands.forEach((item, idx) => {
@@ -1446,18 +1502,34 @@
         });
         mapCanvas.appendChild(node);
       });
-      updateMapPreview(0, "⛵ 已触碰点亮");
+      boatX = mapCoords[dockedIdx][0];
+      boatY = mapCoords[dockedIdx][1];
+      targetX = boatX;
+      targetY = boatY;
+      updateMapPreview(dockedIdx, "⛵ 已触碰点亮");
       syncMapNodeStates();
     }
 
-    // 点击海面任意位置开船过去
+    // 点击海面任意位置开船过去（同样走柔和弧线）
     mapCanvas.addEventListener("click", e => {
       if (e.target.closest(".map-preview-card") || e.target.closest(".map-node")) return;
       autoSailing = false;
       document.getElementById("autoSailBtn").classList.remove("active");
       const rect = mapCanvas.getBoundingClientRect();
-      targetX = Math.max(4, Math.min(96, ((e.clientX - rect.left) / rect.width) * 100));
-      targetY = Math.max(6, Math.min(94, ((e.clientY - rect.top) / rect.height) * 100));
+      const tx = Math.max(6, Math.min(94, ((e.clientX - rect.left) / rect.width) * 100));
+      const ty = Math.max(5, Math.min(95, ((e.clientY - rect.top) / rect.height) * 100));
+      const { cxPct, cyPct } = getCurveControl(boatX, boatY, tx, ty, Math.floor(Math.random() * 2));
+      const dist = Math.hypot(tx - boatX, ty - boatY);
+      curveMove = {
+        p0: [boatX, boatY],
+        c: [cxPct, cyPct],
+        p1: [tx, ty],
+        t: 0,
+        step: Math.max(0.018, Math.min(0.045, 0.7 / (dist + 6))),
+        destIdx: -1
+      };
+      targetX = tx;
+      targetY = ty;
       document.getElementById("mapPreviewStatus").textContent = "⛵ 自由巡航中";
     });
 
@@ -1480,28 +1552,41 @@
         if (keysPressed["ArrowDown"] || keysPressed["s"] || keysPressed["S"]) { targetY = Math.min(95, boatY + step * 3); manual = true; }
         if (keysPressed["ArrowLeft"] || keysPressed["a"] || keysPressed["A"]) { targetX = Math.max(4, boatX - step * 3); manual = true; }
         if (keysPressed["ArrowRight"] || keysPressed["d"] || keysPressed["D"]) { targetX = Math.min(96, boatX + step * 3); manual = true; }
-        if (manual) { autoSailing = false; document.getElementById("autoSailBtn").classList.remove("active"); }
+        if (manual) { autoSailing = false; curveMove = null; document.getElementById("autoSailBtn").classList.remove("active"); }
 
-        const dx = targetX - boatX;
-        const dy = targetY - boatY;
-        const dist = Math.hypot(dx, dy);
-
-        if (dist > 0.25) {
-          const speed = Math.min(0.62, dist * 0.08 + 0.14);
-          boatX += (dx / dist) * speed;
-          boatY += (dy / dist) * speed;
-          if (Math.abs(dx) > 0.08) boatFacing = dx >= 0 ? 1 : -1;
-
+        if (curveMove) {
+          curveMove.t = Math.min(1, curveMove.t + curveMove.step);
+          const u = 1 - curveMove.t;
+          const nx = u * u * curveMove.p0[0] + 2 * u * curveMove.t * curveMove.c[0] + curveMove.t * curveMove.t * curveMove.p1[0];
+          const ny = u * u * curveMove.p0[1] + 2 * u * curveMove.t * curveMove.c[1] + curveMove.t * curveMove.t * curveMove.p1[1];
+          if (Math.abs(nx - boatX) > 0.03) boatFacing = nx >= boatX ? 1 : -1;
+          boatX = nx;
+          boatY = ny;
           const now = Date.now();
-          if (now - lastWakeTime > 180) {
+          if (now - lastWakeTime > 170) {
             lastWakeTime = now;
-            spawnBoatWake(boatX, boatY + 2.2);
+            spawnBoatWake(boatX, boatY + 1.8);
           }
-        } else if (autoSailing) {
-          autoSailStep = (autoSailStep + 1) % islands.length;
-          const [nx, ny] = mapCoords[autoSailStep];
-          targetX = nx; targetY = ny;
-          updateMapPreview(autoSailStep, "⛵ 自动巡航环游中");
+          if (curveMove.t >= 1) curveMove = null;
+        } else {
+          const dx = targetX - boatX;
+          const dy = targetY - boatY;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist > 0.25) {
+            const speed = Math.min(0.62, dist * 0.08 + 0.14);
+            boatX += (dx / dist) * speed;
+            boatY += (dy / dist) * speed;
+            if (Math.abs(dx) > 0.08) boatFacing = dx >= 0 ? 1 : -1;
+            const now = Date.now();
+            if (now - lastWakeTime > 180) {
+              lastWakeTime = now;
+              spawnBoatWake(boatX, boatY + 2.2);
+            }
+          } else if (autoSailing) {
+            autoSailStep = (autoSailStep + 1) % islands.length;
+            sailToIsland(autoSailStep);
+          }
         }
 
         // 实时检测小船是否触碰到某座海岛（触碰才点亮并大幅放大）
@@ -1725,7 +1810,11 @@
       }
     });
     window.addEventListener("keyup", e => { keysPressed[e.key] = false; });
-    window.addEventListener("resize", () => { resizeSeasonCanvas(); updateCoverflow(); });
+    window.addEventListener("resize", () => {
+      resizeSeasonCanvas();
+      updateCoverflow();
+      if ((window.innerWidth <= 720) !== isMobileMap) renderWorldMap();
+    });
 
     resizeSeasonCanvas();
     setSeason("spring");
